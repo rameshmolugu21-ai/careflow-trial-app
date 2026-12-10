@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CareFlow trial app</title>
+<meta name="claude:search" content="A phone app trial for carers and care managers, with made-up sample visits saved only on the phone. Carers see today's visits, check in and out, record tasks, medicines, notes and photos, and have an SOS button, client emergency card, daily boost and a private journal. Managers see alerts, live visits and their team. Like a care visit recording or domiciliary care rostering app.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e6f2fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CareFlow">
+<script>try{var P=JSON.parse(localStorage.getItem('careflow_trial_v1')||'{}').themePref||'auto',H=new Date().getHours();document.documentElement.dataset.mode=(P==='night'||(P==='auto'&&(H<7||H>=19)))?'night':'day'}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE: kind, calm, quick; used one-handed on a doorstep or in a car park.
+   IDEA: a shipped care app on the carer's own phone.
+   PICTURE: the screens themselves: big visit times, one clear action per screen, the red SOS always in reach.
+   COLOUR and TYPE: deep plum bars, white cards, coral for the next action, red only for danger; the phone's own system font so it opens instantly offline.
+   LAYOUT: top bar, one scrolling column, bottom tab bar, safe-area padding for notches. */
+:root{color-scheme:light;
+--bg:#f5f9fc;--card:#ffffff;--ink:#1b2a38;--mute:#5a6b7b;--line:#e1eaf2;--head:#e6f2fb;--headink:#15324b;
+--plum:#2a72bd;--plum2:#e5f0fa;--coral:#2a72bd;--coral2:#e5f0fa;--red:#c62828;--red2:#fde7e6;
+--ok:#1d7748;--ok2:#e3f4ea;--warn:#985700;--warn2:#fff3dd;--soft:#f0f6fb;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root[data-mode=night]{color-scheme:dark;
+--bg:#0f1620;--card:#18222e;--ink:#e7edf4;--mute:#9eafc0;--line:#283544;--head:#142231;--headink:#e7edf4;
+--plum:#3a7fc0;--plum2:#1d2c3c;--coral:#3a7fc0;--coral2:#1d2c3c;--red:#d23b3b;--red2:#3a1c1c;
+--ok:#66d39c;--ok2:#16301f;--warn:#f0b45c;--warn2:#33280f;--soft:#141e29}
+
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+body{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative}
+h1,h2,h3{margin:0 0 .35em;line-height:1.15;text-wrap:balance}h1{font-size:26px}h2{font-size:20px}h3{font-size:17px}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.bar{background:var(--head);color:var(--headink);border-bottom:1px solid var(--line);padding:calc(var(--st) + 14px) 16px 14px;position:sticky;top:0;z-index:4}
+.bar .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;opacity:.95}
+.bar .brand small{font-weight:500;opacity:.75}
+.bar h1{color:var(--headink);margin:8px 0 0}.bar p{margin:2px 0 0;opacity:.85;font-size:15px}
+.back{background:none;border:0;color:var(--plum);font-weight:700;padding:6px 0;min-height:40px;font-size:16px}
+main{padding:14px 14px calc(var(--sb) + 150px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px 18px;min-height:52px;font-weight:700;background:var(--coral);color:#fff;font-size:17px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.plum{background:var(--plum)}.btn.red{background:var(--red)}
+.btn:disabled{opacity:.4}
+.btn.sm{width:auto;min-height:40px;padding:8px 14px;font-size:15px;border-radius:11px}
+.row{display:flex;gap:10px;align-items:center}.spread{justify-content:space-between}.wrap{flex-wrap:wrap}
+.mute{color:var(--mute)}.small{font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.p-done{background:var(--ok2);color:var(--ok)}.p-in{background:var(--plum2);color:var(--plum)}.p-sch{background:var(--line);color:var(--mute)}.p-late{background:var(--red2);color:var(--red)}.p-warn{background:var(--warn2);color:var(--warn)}
+.visit{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#e4572e);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.visit .t{font-size:22px;font-weight:800;line-height:1.1}
+.visit.next{box-shadow:0 0 0 2px var(--coral)}
+.check{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);min-height:48px}
+.check:last-child{border-bottom:0}
+.check input{width:24px;height:24px;accent-color:var(--coral);flex:none}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{border:1.5px solid var(--line);background:var(--card);border-radius:11px;padding:8px 12px;font-weight:600;min-height:44px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+textarea,input[type=text]{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+textarea{min-height:110px;resize:vertical}
+label.f{display:block;font-weight:700;margin:0 0 6px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:74px;height:74px;object-fit:cover;border-radius:10px}
+.risk{color:var(--red);font-size:15px;font-weight:600}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 4px calc(var(--sb) + 4px);z-index:5}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;padding:6px 0;min-height:52px;border-radius:12px}
+.tabs a[aria-current=page]{color:var(--plum)}:root[data-mode=night] .tabs a[aria-current=page],:root[data-mode=night] .back{color:#7db6ee}
+.tabs svg{width:24px;height:24px}
+.tabs.five{grid-template-columns:repeat(2,1fr) 84px repeat(2,1fr)}.tabs.mgr{grid-template-columns:repeat(5,1fr)}
+.badge{position:absolute;top:-4px;right:-10px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
+.msg{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}.msg.new{border-left:5px solid var(--plum)}
+.receipt{font-size:13px;color:var(--mute);margin-top:6px}.receipt b{color:var(--ok)}
+.bubble{background:var(--soft);border-radius:14px;padding:10px 12px;margin:8px 0}
+.sos{position:fixed;left:50%;margin-left:-37px;bottom:calc(var(--sb) + 22px);width:74px;height:74px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:900;font-size:18px;z-index:6;box-shadow:0 8px 22px -6px rgba(198,40,40,.6);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sos svg{position:absolute;inset:-6px;width:86px;height:86px;transform:rotate(-90deg);pointer-events:none}
+.sos circle{fill:none;stroke:var(--red);stroke-width:5;stroke-dasharray:251;stroke-dashoffset:251}
+.sos.hold circle{transition:stroke-dashoffset 3s linear;stroke-dashoffset:0}
+.sos small{display:block;font-size:10px;font-weight:600;opacity:.9}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;padding:calc(var(--st) + 24px) 20px calc(var(--sb) + 24px);max-width:520px;margin:0 auto;overflow-y:auto}
+.ov-red{background:var(--red);color:#fff}.ov-plum{background:var(--head);color:var(--headink)}.ov-plum h1{color:var(--headink)}
+.ov-red h1{color:#fff;font-size:30px}
+.ecard{background:#fff;color:#111;border-radius:18px;padding:18px;margin-top:14px}
+.ecard .big{font-size:30px;font-weight:900;letter-spacing:.5px}
+.ecard dt{font-size:13px;color:#555;margin-top:10px}.ecard dd{margin:0;font-size:19px;font-weight:700}
+.boost{background:var(--plum2);color:var(--ink);border:0;border-radius:20px;padding:22px}
+.boost .q{font-size:22px;font-weight:700;line-height:1.3}
+.entry{border-left:4px solid var(--plum2);padding:6px 0 6px 12px;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 160px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:30;max-width:88vw;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+.toast.on{opacity:1}
+.role{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+.role b{font-size:19px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.kpis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.kpis b{display:block;font-size:24px}.kpis span{font-size:12px;color:var(--mute)}
+.alert{border-radius:16px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line);background:var(--card)}
+.alert.red{background:var(--red2);border-color:transparent}.alert.amber{background:var(--warn2);border-color:transparent}
+.mic{border:1.5px solid var(--line);background:var(--card);border-radius:11px;min-height:40px;padding:6px 12px;font-weight:600}
+.mic.on{background:var(--red);color:#fff;border-color:var(--red)}
+.task{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.task .check{border:0;flex:1}
+.ttext{flex:1;text-align:left;border:0;background:none;padding:12px 0;min-height:48px;font-size:16px;color:var(--ink)}
+.how{background:var(--soft);border-radius:12px;padding:10px 12px;margin:4px 0 8px;font-size:15px}
+.more{border:0;background:none;font-size:22px;color:var(--mute);min-width:44px;min-height:44px;border-radius:10px}
+.rstat{font-size:14px;background:var(--warn2);color:var(--ink);border-radius:10px;padding:8px 10px;margin:6px 0 12px}
+.med{padding:10px 0;border-bottom:1px solid var(--line)}.med:last-child{border-bottom:0}.mline{font-size:16px}.mline .when{font-weight:700;color:var(--coral)}.prn{color:var(--warn);font-weight:600;margin-top:2px}
+.sheet{position:fixed;inset:0;z-index:25;background:rgba(20,10,30,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(var(--sb) + 18px);max-height:90vh;overflow-y:auto}
+.splash{position:fixed;inset:0;background:var(--head);display:flex;align-items:center;justify-content:center;z-index:40;transition:opacity .25s}
+@media(prefers-reduced-motion:reduce){.toast,.splash{transition:none}.sos.hold circle{transition-duration:0s}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><img src="icon-192.png" width="96" height="96" alt="CareFlow"></div>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=m=>pad(Math.floor(((m%1440)+1440)%1440/60))+':'+pad(((m%60)+60)%60);
+const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const clock=()=>fmt(nowMin());
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const ICON={
+ today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ boost:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',
+ corner:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg>',
+ more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ msg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/></svg>',
+ alerts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>',
+ live:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5M16 14.5c2.5 0 4.5 1.5 5.5 4"/></svg>'
+};
+
+/* ---------- sample data (all made up) ---------- */
+const COMPANY='Sunrise Care Leeds';
+const TYPES={home:['Home care','#e4572e'],sl:['Supported living','#2d7dd2'],live:['Live-in care','#8e44ad'],ch:['Care home','#1f9d74']};
+const CLIENTS=[
+ {id:'s1',phone:'0113 496 0011',name:'Margaret Ellis',age:82,dob:'14/03/1944',nhs:'999 000 0011',type:'home',addr:'12 Ash Grove, Headingley, Leeds LS6 2AB',key:'Key safe 4471',about:'Living with dementia. Likes tea with one sugar and Radio 2 on.',risks:['Can become anxious in the evening','Key safe by the back door'],conds:'Dementia (Alzheimer\'s), high blood pressure',allergy:'Penicillin',dnacpr:'No DNACPR in place: full resuscitation',gp:'Hyde Park Surgery, 0113 000 0001',kin:'Sarah Ellis (daughter) 07700 900111',meds:[{n:'Donepezil',d:'10 mg',q:'1 tablet',r:'by mouth',slots:['Bedtime'],why:'Helps with memory and thinking in dementia'},{n:'Paracetamol',d:'500 mg',q:'2 tablets',r:'by mouth',slots:['Morning','Lunch','Tea','Evening'],why:'Pain relief. At least 4 hours between doses'},{n:'Lorazepam',d:'0.5 mg',q:'1 tablet',r:'by mouth',t:'When needed for anxiety',slots:[],why:'Calms severe anxiety',prn:true,max:2,unit:'tablets'}],tasks:['Help with washing and dressing','Prepare breakfast','Check fridge for out-of-date food','Encourage a drink'],how:[['Margaret washes her own face and hands. Help with her back and legs at the sink, seated on the stool. Lay out two outfits and let her choose. Check her skin for redness while dressing.','a'],['Porridge with a spoon of honey, made with semi-skimmed milk. Serve at the kitchen table, not in bed. Cut toast into small pieces if offered.','a'],['Look at use-by dates on milk, meat and ready meals. Throw away anything out of date and note it, so the family can restock.','m'],['Leave a full glass of water or squash on her side table and a second in the kitchen. Margaret forgets to drink, so offer a drink before you leave.','a']],brief:'Margaret is 82 and lives alone. She was a school cook for thirty years and loves talking about it. Mornings are her best time.'},
+ {id:'s2',phone:'0113 496 0022',name:'Arthur Green',age:78,dob:'02/11/1948',nhs:'999 000 0022',type:'home',addr:'5 Elm Court, Roundhay, Leeds LS8 1CD',key:'Arthur opens the door',about:'Type 2 diabetes. Independent, likes the crossword.',risks:['Check blood sugar before breakfast'],conds:'Type 2 diabetes, arthritis',allergy:'None known',dnacpr:'No DNACPR in place: full resuscitation',gp:'Roundhay Medical Centre, 0113 000 0002',kin:'Paul Green (son) 07700 900222',meds:[{n:'Metformin',d:'500 mg',q:'1 tablet',r:'by mouth with food',slots:['Morning','Evening'],why:'Lowers blood sugar in type 2 diabetes'},{n:'Atorvastatin',d:'20 mg',q:'1 tablet',r:'by mouth',slots:['Bedtime'],why:'Lowers cholesterol'}],tasks:['Blood sugar reading','Prepare a meal','Record food and drink'],how:[['Arthur does his own finger-prick test; watch and record the number. Below 4 or above 15: call the office straight away.','a'],['Diabetic-friendly meal from his freezer list. No sugary puddings. Wholemeal bread is in the bread bin.','a'],['Note what he ate and roughly how much he drank. Use the food and fluid chart.','m']],brief:'Arthur is a retired engineer. He likes things done properly and on time.'},
+ {id:'s3',phone:'0113 496 0033',name:'Doris Khan',age:90,dob:'21/06/1936',nhs:'999 000 0033',type:'home',addr:'Flat 3, Oak House, Chapel Allerton, Leeds LS7 4EF',key:'Buzz flat 3',about:'Uses a walking frame. Daughter visits on Sundays.',risks:['High falls risk: keep the frame in reach','Pressure area on left heel'],conds:'Heart failure, osteoporosis',allergy:'Aspirin',dnacpr:'DNACPR in place: form on the fridge',gp:'Chapel Allerton Surgery, 0113 000 0003',kin:'Amira Khan (daughter) 07700 900333',meds:[{n:'Amlodipine',d:'5 mg',q:'1 tablet',r:'by mouth',slots:['Morning'],why:'Lowers blood pressure'},{n:'Senna',d:'7.5 mg',q:'2 tablets',r:'by mouth',slots:['Bedtime','Evening'],why:'Eases constipation'},{n:'Paracetamol',d:'500 mg',q:'1 to 2 tablets',r:'by mouth',t:'When needed for pain',slots:[],why:'Pain relief',prn:true,max:8,unit:'tablets'}],tasks:['Support to shower','Apply barrier cream','Check pressure area'],how:[['Doris uses the shower seat and grab rail. Check the water temperature first. Stay with her the whole time. Use the long-handled sponge for her feet.','a'],['Thin layer of Cavilon cream on her lower back and bottom after washing and drying. Gloves on.','a'],['Look at her left heel. Note the colour and any broken skin. If it looks worse than the last note, take a photo and tell the office.','m']],brief:'Doris is 90, sharp and funny. She worries about falling, so go at her pace.'},
+ {id:'s4',phone:'0113 496 0044',name:'Peter Walsh',age:67,dob:'09/09/1959',nhs:'999 000 0044',type:'home',addr:'88 Kirkstall Lane, Leeds LS5 3GH',key:'Peter\'s wife answers',about:'Recovering from a stroke, weak right side.',risks:['Two-step transfers only'],conds:'Stroke (2026), atrial fibrillation',allergy:'None known',dnacpr:'No DNACPR in place: full resuscitation',gp:'Kirkstall Health Centre, 0113 000 0004',kin:'Linda Walsh (wife) 07700 900444',meds:[{n:'Paracetamol',d:'500 mg',q:'2 tablets',r:'by mouth',slots:['Lunch','Tea','Bedtime'],why:'Pain relief. At least 4 hours between doses'},{n:'Apixaban',d:'5 mg',q:'1 tablet',r:'by mouth',slots:['Morning','Evening'],why:'Thins the blood to prevent clots and strokes'}],tasks:['Exercises from physio sheet','Help with lunch','Personal care'],how:[['Use the sheet on his fridge, dated this month. Ten repetitions of each, seated. Stop if he feels pain or dizzy.','a'],['Peter can feed himself with the adapted cutlery. Cut food into small pieces and put the plate on his left side.','a'],['Help with washing his right side and teeth. Two-step transfer to the bathroom chair only, never lift him.','a']],brief:'Peter had a stroke in the spring and is working hard to get stronger. Celebrate small wins with him.'},
+ {id:'s6',phone:'07700 900166',name:'Ryan Clarke',age:29,dob:'30/01/1997',nhs:'999 000 0066',type:'sl',addr:'Maple House, 2 Maple Road, Leeds LS11 5JK',key:'Staff office code 2580',about:'Learning disability. Loves football and cooking.',risks:['Needs support with money'],conds:'Learning disability, epilepsy',allergy:'None known',dnacpr:'Not applicable',gp:'Beeston Surgery, 0113 000 0006',kin:'Julie Clarke (mum) 07700 900666',meds:[{n:'Sodium valproate',d:'500 mg',q:'1 tablet',r:'by mouth',slots:['Morning','Evening'],why:'Prevents epileptic seizures'}],tasks:['Plan meals together','Go shopping','Football at 2pm'],how:[['Use the picture menu board. Let Ryan choose three dinners for the week, then write the list together.','a'],['Ryan pays with his card. Keep the receipt in his money folder. Budget is £35 this week.','m'],['Walk with Ryan to the community centre pitch. Take his water bottle and inhaler.','m']],brief:'Ryan supports Leeds United and loves to cook pasta. Ask him what he wants to do today.'},
+ {id:'s9',phone:'0113 496 0099 (Oakwood front desk)',name:'Edna Fraser',age:91,dob:'05/05/1935',nhs:'999 000 0099',type:'ch',addr:'Oakwood House care home, room 4, Leeds LS17 7LM',key:'Front desk',about:'Resident since 2023.',risks:['Hoist for all transfers'],conds:'Heart failure, frailty',allergy:'Latex',dnacpr:'DNACPR in place: in care file',gp:'Moortown Practice, 0113 000 0009',kin:'Ian Fraser (son) 07700 900999',meds:[{n:'Furosemide',d:'40 mg',q:'1 tablet',r:'by mouth',slots:['Morning','Lunch'],why:'Removes extra fluid in heart failure'}],tasks:['Reposition every 2 hours','Fill in fluids chart'],how:[['Two staff with the hoist. Left side, back, right side in turn. Record the time and position.','a'],['Target 1,500 ml today. Record every drink in ml, including tea and jelly.','a']],brief:'Edna loves old films. Put Turner Classic Movies on in the afternoon.'}
+];
+const TEAM=[['c1','Emma Hughes','Senior carer'],['c2','Tom Davies','Carer'],['c3','Grace Turner','Carer'],['c5','Sophie Walker','Support worker'],['c7','Sarah Roberts','Senior care assistant'],['c8','Mark Bennett','Live-in carer']];
+const BOOST=[
+ ['Thought','"Kindness is the language which the deaf can hear and the blind can see." Mark Twain'],
+ ['Fun fact','A cup of tea takes about 3 to 5 minutes to brew properly. Plenty of time for a chat.'],
+ ['Guess it','Which drink helps most to prevent falls in older people?','Water. Even mild dehydration causes dizziness and confusion.'],
+ ['Thought','You might be the only person someone talks to today. That matters.'],
+ ['Fun fact','Hearing is often the last sense to fade, so keep talking kindly, always.'],
+ ['Guess it','How many litres of fluid should most adults aim for each day?','About 1.5 to 2 litres (6 to 8 glasses), unless a doctor says otherwise.'],
+ ['Thought','Small things done with care are never small.'],
+ ['Fun fact','Music from someone\'s teenage years can bring back memories even in late-stage dementia.'],
+ ['Guess it','What do the letters FAST stand for when spotting a stroke?','Face, Arms, Speech, Time to call 999.'],
+ ['Thought','Look after yourself too. You can\'t pour from an empty cup.'],
+ ['Fun fact','A 10 minute walk outside can lift mood for up to two hours.'],
+ ['Guess it','How often should someone at risk of pressure sores usually be repositioned?','Usually every 2 to 4 hours, as their care plan says.']
+];
+const ME='c1';
+let geoState='off',geoWatch=null,fastN=0,slowSince=null;
+function startDriveWatch(){
+ if(geoWatch!==null||!S.autoDrive)return;
+ if(!('geolocation' in navigator)){geoState='denied';return}
+ try{geoWatch=navigator.geolocation.watchPosition(p=>{geoState='on';const v=p.coords.speed;if(v==null)return;
+   if(v>6.7){fastN++;slowSince=null;if(fastN>=2&&!S.driving&&S.role==='carer'){S.driving=true;S.autoLocked=true;save();render()}}
+   else{fastN=0;if(v<2){slowSince=slowSince||Date.now();if(S.driving&&S.autoLocked&&Date.now()-slowSince>60000){S.driving=false;S.autoLocked=false;save();toast('Unlocked. You have stopped.');render()}}else slowSince=null}},
+  e=>{geoState='denied';geoWatch=null;render()},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}catch(e){geoState='denied'}
+}
+function stopDriveWatch(){try{if(geoWatch!==null)navigator.geolocation.clearWatch(geoWatch)}catch(e){}geoWatch=null;geoState='off'}
+const OFFICE={name:'Office',num:'0113 000 0100'},ONCALL={name:'On-call manager',num:'07700 900500'};
+const officeOpen=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;return d.getDay()>0&&d.getDay()<6&&h>=9&&h<17};
+const SLOTS=[['Morning',0],['Lunch',11*60],['Tea',14*60],['Evening',17*60+30],['Bedtime',20*60+30]];
+const slotOf=t=>{const m=toMin(t);let r='Morning';for(const [n,a] of SLOTS)if(m>=a)r=n;return r};
+const dueMeds=(c,v)=>c.meds.map((m,i)=>[m,i]).filter(([m])=>m.prn||m.slots.includes(slotOf(v.start)));
+function applyMode(){const P=S?.themePref||'auto',h=new Date().getHours();const n=P==='night'||(P==='auto'&&(h<7||h>=19));document.documentElement.dataset.mode=n?'night':'day';const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=n?'#142231':'#e6f2fb'}
+function defaultMessages(){return [
+ {id:'m1',to:ME,from:'Joanne Pike (care manager)',about:'Your visits',text:'From tomorrow, Margaret Ellis\'s evening visit moves to 18:00 because her daughter now visits at 17:00. Your rota has been updated.',at:'09:12',confirm:true,readAt:null,okAt:null,replies:[]},
+ {id:'m2',to:ME,from:'Joanne Pike (care manager)',about:'About you',text:'Your moving and handling refresher is booked for Monday at 10:00 at the office. It takes about 2 hours and is paid.',at:'11:40',confirm:true,readAt:null,okAt:null,replies:[]},
+ {id:'m3',to:'all',from:'Office',about:'Everyone',text:'Icy roads expected tonight. Please allow extra travel time tomorrow morning and tell us if you will be late.',at:'15:05',confirm:false,readAt:null,okAt:null,replies:[]},
+ {id:'m4',to:'c2',from:'Joanne Pike (care manager)',about:'Your visits',text:'Peter Walsh has a new physio sheet in his folder. Please use it from today.',at:'08:30',confirm:true,readAt:'08:41',okAt:'08:42',replies:[]}
+]}
+
+function seed(old){
+ let b=Math.min(Math.max(Math.floor(nowMin()/5)*5,5*60),21*60+20);
+ const V=(id,cl,ca,s,d,st,note)=>({id,client:cl,carer:ca,start:fmt(s),end:fmt(s+d),status:st,inAt:st!=='sch'?fmt(s):null,outAt:st==='done'?fmt(s+d):null,tasks:st==='done'?CLIENTS.find(c=>c.id===cl).tasks.map((_,i)=>i):[],meds:st==='done'?Object.fromEntries(dueMeds(CLIENTS.find(c=>c.id===cl),{start:fmt(s)}).filter(([m])=>!m.prn).map(([,i])=>[i,'Given'])):{},mood:st==='done'?'Happy':'',note:note||''});
+ const visits=[
+  V('v1','s1',ME,b-150,45,'done','Margaret ate all her porridge and told me about her school cook days. Radio on when I left.'),
+  V('v2','s3',ME,b-90,45,'done','Heel looks the same as yesterday, no new redness. Doris was cheerful.'),
+  V('v3','s2',ME,b-10,30,'sch'),V('v4','s4',ME,b+30,45,'sch'),V('v5','s1',ME,b+85,30,'sch'),V('v6','s3',ME,b+130,30,'sch'),
+  V('w1','s4','c2',b-30,30,'sch'),V('w2','s6','c5',b-120,300,'in'),V('w3','s9','c7',b-20,45,'in'),V('w4','s2','c3',b+120,30,'sch')
+ ];
+ return {v:1,seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
+}
+let S;try{S=JSON.parse(localStorage.getItem('careflow_trial_v1'))}catch(e){}
+const stale=x=>x.day!==dayKey()||!x.seededAt||Date.now()-x.seededAt>3*36e5||!x.visits.some(v=>v.carer===ME&&v.status!=='done');
+try{if(S){S=JSON.parse(JSON.stringify(S).split('Amina Hussain').join('Emma Hughes').split('Amina').join('Emma').split('Grace Okafor').join('Grace Turner').split('Priya Patel').join('Sophie Walker').split('Siân Roberts').join('Sarah Roberts'))}}catch(e){}
+if(!S||S.v!==1)S=seed();else if(stale(S))S=seed(S);
+const save=()=>{try{localStorage.setItem('careflow_trial_v1',JSON.stringify(S));return true}catch(e){toast('Phone storage is full. Remove some photos in More.');return false}};
+S.reports=S.reports||[];S.requests=S.requests||[];S.messages=S.messages||defaultMessages();S.themePref=S.themePref||'auto';applyMode();
+save();
+
+const cl=id=>CLIENTS.find(c=>c.id===id);const who=id=>(TEAM.find(t=>t[0]===id)||[,'Unassigned'])[1];
+const state=v=>v.status==='done'?'done':v.status==='in'?'in':(toMin(v.start)+15<nowMin()?'late':'sch');
+const PILL={done:['p-done','Done'],in:['p-in','In progress'],sch:['p-sch','Coming up'],late:['p-late','Due now']};
+const pill=v=>{const s=state(v),[c,t]=PILL[s];return `<span class="pill ${c}">${v.carer!==ME&&s==='late'?'Late: not checked in':t}</span>`};
+const NHS={"Donepezil": "donepezil", "Paracetamol": "paracetamol-for-adults", "Lorazepam": "lorazepam", "Metformin": "metformin", "Atorvastatin": "atorvastatin", "Amlodipine": "amlodipine", "Senna": "senna", "Apixaban": "apixaban", "Sodium valproate": "sodium-valproate", "Furosemide": "furosemide"};
+const SETBY='Joanne Pike (care manager)';
+const repOf=(cid,i)=>S.reports.filter(r=>r.client===cid&&r.task===i).pop();
+const prnGiven=(cid,i)=>S.visits.filter(x=>x.client===cid&&x.meds[i]==='Given').length*Number((cl(cid).meds[i].q.match(/\d+/)||[1])[0]);
+const mine=()=>S.visits.filter(v=>v.carer===ME).sort((a,b)=>toMin(a.start)-toMin(b.start));
+
+/* ---------- shared chrome ---------- */
+const brand=`<div class="brand"><img src="icon-192.png" width="22" height="22" alt="" style="border-radius:6px">CareFlow <small>· ${COMPANY}</small></div>`;
+function tabs(list,cur){const five=list===CT;const a=list.map(([h,l,i])=>`<a href="#${h}" ${h===cur?'aria-current="page"':''}><span style="position:relative">${ICON[i]}${h==='msgs'&&unread()?`<i class="badge">${unread()}</i>`:''}</span>${l}</a>`);if(five)a.splice(2,0,'<span></span>');return `<nav class="tabs${five?' five':''}${list===MT?' mgr':''}" aria-label="Main">${a.join('')}</nav>`}
+const CT=[['today','Today','today'],['msgs','Messages','msg'],['boost','Boost','boost'],['more','Me','more']];
+const MT=[['m-alerts','Alerts','alerts'],['m-live','Live','live'],['m-msgs','Messages','msg'],['m-team','Team','team'],['more','Me','more']];
+const sosBtn=`<button class="sos" id="sos" aria-label="SOS. Press and hold for 3 seconds"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="40"/></svg>SOS<small>hold 3s</small></button>`;
+
+/* ---------- screens ---------- */
+function welcome(){
+ return `<div class="bar">${brand}<h1>Welcome</h1><p>Trial version with sample data. Everything stays on this phone.</p></div><main>
+ <p>Who are you today? You can switch at any time from the Me tab.</p>
+ <button class="role" data-role="carer"><b>I'm a carer</b><br><span class="mute">See today's visits, record care, stay safe.</span></button>
+ <button class="role" data-role="manager"><b>I'm a manager</b><br><span class="mute">See alerts, who is where, and your team.</span></button>
+ <p class="small mute">You'll be signed in as Emma Hughes (carer) or the on-call manager at ${COMPANY}, a made-up company.</p></main>`;
+}
+const CALL=()=>`<div class="card callbox"><div class="row spread wrap"><div><b>Need help?</b><div class="small mute">${officeOpen()?'Office is open now':'Office closed: on-call manager is covering'}</div></div></div><div class="row" style="margin-top:10px"><a class="btn ${officeOpen()?'':'ghost'} sm" style="flex:1" href="tel:${OFFICE.num.replace(/ /g,'')}">📞 Office</a><a class="btn ${officeOpen()?'ghost':''} sm" style="flex:1" href="tel:${ONCALL.num.replace(/ /g,'')}">📞 On call</a></div><p class="small mute" style="margin:6px 0 0">Trial numbers: office ${OFFICE.num}, on call ${ONCALL.num}. Your company sets the real ones.</p></div>`;
+function today(){
+ const vs=mine(),left=vs.filter(v=>v.status!=='done');const next=left[0];
+ const h=new Date().getHours();const hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+ return `<div class="bar">${brand}<h1>${hi}, Emma</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · ${left.length} visit${left.length===1?'':'s'} left</p></div><main>
+ ${unread()?`<button class="card" data-go="msgs" style="width:100%;text-align:left;border-color:var(--plum);background:var(--plum2)"><b>✉ ${unread()} new message${unread()>1?'s':''} from the office</b><div class="small mute">Tap to read</div></button>`:''}
+ ${S.autoDrive?`<p class="small mute" style="margin:0 0 10px">🚗 Driving lock is automatic${geoState==='on'?': on and watching your speed':geoState==='denied'?', but location is blocked here. Use the button below.':''}.</p>`:`<button class="card" data-go="more" style="width:100%;text-align:left"><b>🚗 Turn on automatic driving lock</b><div class="small mute">The app locks itself when you drive. Tap to set up in Me.</div></button>`}
+ <button class="btn ghost sm" id="drive" style="margin-bottom:12px;width:100%">Lock now: I'm about to drive</button>
+ ${vs.map(v=>{const c=cl(v.client);return `<button class="visit ${v===next?'next':''}" style="--c:${TYPES[c.type][1]}" data-go="visit-${v.id}"><div class="row spread"><span class="t">${v.start}</span>${pill(v)}</div><b style="font-size:18px">${esc(c.name)}</b><div class="small mute">${esc(c.addr.split(',').slice(-2).join(',').trim())} · until ${v.end}</div>${c.risks[0]?`<div class="small" style="margin-top:4px;color:var(--red)">⚠ ${esc(c.risks[0])}</div>`:''}${(()=>{const d=dueMeds(c,v).filter(([m])=>!m.prn);return d.length?`<div class="small" style="margin-top:4px">💊 ${d.map(([m])=>esc(m.n+' '+m.d+' · '+m.q+' · '+slotOf(v.start).toLowerCase())).join('<br>💊 ')}</div>`:''})()}</button>`}).join('')}
+ ${left.length?'':'<div class="card"><b>All done for today. Well done!</b><p class="small" style="margin:4px 0 0">Want to try again? Start a fresh demo day below.</p></div>'}
+ <button class="btn ${left.length?'ghost':''}" id="fresh" style="margin-top:6px">Start a fresh demo day</button>
+ ${CALL()}
+ <p class="small mute" style="text-align:center">Sample visits are set around the time you open the app, so there is always one you can start.</p></main>${tabs(CT,'today')}${sosBtn}`;
+}
+function visit(id){
+ const v=S.visits.find(x=>x.id===id);if(!v)return today();const c=cl(v.client);const done=v.status==='done',inV=v.status==='in';
+ const due=dueMeds(c,v),slot=slotOf(v.start);const medsOk=due.every(([m,i])=>m.prn||v.meds[i]);const first=c.name.split(' ')[0];
+ const prev=S.visits.filter(x=>x.client===c.id&&x.status==='done'&&x.id!==v.id).pop();
+ const prevNote=prev?prev.note:'Yesterday 18:10, Tom: '+first+' had a good evening, ate well and went to bed at 9.';
+ const ph=S.photos[v.id]||[];
+ return `<div class="bar"><button class="back" data-go="today">‹ Today</button><h1>${esc(c.name)}, ${c.age}</h1><p>${v.start} to ${v.end} · ${TYPES[c.type][0]}</p></div><main>
+ <button class="btn red" data-go="emergency-${v.id}" style="margin-bottom:12px">Emergency: ${esc(first)} needs help</button>
+ <div class="card"><div class="row spread"><h3 style="margin:0">About ${esc(first)}</h3><button class="mic" data-say="brief">▶ Listen</button></div><p style="margin:6px 0">${esc(c.about)}</p>${c.risks.map(r=>`<div class="risk">⚠ ${esc(r)}</div>`).join('')}<p class="small mute" style="margin:8px 0 0">${esc(c.addr)} · ${esc(c.key)}</p>
+ <div class="row spread wrap" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div><div class="small mute">${esc(first)}'s phone</div><b>${esc(c.phone)}</b></div><a class="btn sm" href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">📞 Call ${esc(first)}</a></div>
+ <p class="small mute" style="margin:6px 0 0">For when you're running late or can't make it. Please tell the office too.</p></div>
+ <button class="btn ghost" id="creq" style="margin-bottom:12px">💬 ${esc(first)} wants to cancel or change a visit</button>
+ ${S.requests.filter(r=>r.client===c.id).map(r=>`<div class="rstat">${esc(r.type)}${r.urgent?' · <span class="pill p-late">Urgent</span>':''}: “${esc(r.text)}”<br><b>${r.status==='Sent'?'Sent privately to the office at '+esc(r.at)+'. Waiting for a reply.':esc(r.reply)}</b></div>`).join('')}
+ ${!inV&&!done?`<button class="btn" id="checkin">Check in at ${clock()}</button><p class="small mute">The full app confirms you're at the right address. In this trial it just records the time.</p>`:''}
+ ${inV||done?`
+ <div class="card" style="background:var(--plum2)"><div class="row spread"><b>Last visit</b><button class="mic" data-say="prev">▶ Listen</button></div><p style="margin:4px 0 0">${esc(prevNote)}</p></div>
+ <p class="small mute">Checked in at ${v.inAt}${done?', checked out at '+v.outAt:''}</p>
+ <div class="card"><h3>Tasks</h3><p class="small mute" style="margin:0">Tap a task to see how to do it. Press and hold to report it.</p>${c.tasks.map((t,i)=>{const r=repOf(c.id,i);return `<div class="task" data-rt="${i}"><label class="check" style="flex:none;padding-right:0"><input type="checkbox" data-task="${i}" aria-label="Done: ${esc(t)}" ${v.tasks.includes(i)?'checked':''} ${done?'disabled':''}></label><button class="ttext" data-how="${i}" aria-expanded="false">${esc(t)} <span class="mute small">How ›</span></button><button class="more" data-rep="${i}" aria-label="Report this task">⋯</button></div><div class="how" id="how-${i}" hidden>${c.how&&c.how[i]?`${esc(c.how[i][0])}<div class="small mute" style="margin-top:6px">${c.how[i][1]==='a'?'From '+esc(c.name.split(' ')[0])+'\'s initial assessment':'Added by '+SETBY}</div>`:'<span class="mute">No instructions yet. The office has been asked to add them.</span>'}</div>${r?`<div class="rstat">${r.status==='Sent'?'Reported as '+esc(r.reason.toLowerCase())+'. Sent to '+SETBY+', waiting for a reply.':esc(r.reply)}</div>`:''}`}).join('')}</div>
+ <div class="card"><h3>Medicines: ${slot.toLowerCase()} visit</h3><p class="small mute" style="margin:0">Only medicines due at this visit are shown.</p>${due.length?'':'<p>No medicines due at this visit.</p>'}${due.map(([m,i])=>`<div class="med"><div class="mline"><b>${esc(m.n)} ${esc(m.d)}</b> · ${esc(m.q)} · ${esc(m.r)} · <span class="${m.prn?'':'when'}">${esc(m.prn?m.t:slot+' dose')}</span></div>${m.prn?`<div class="small prn">When needed: max ${m.max} ${m.unit} in 24 hours · ${prnGiven(c.id,i)} given today</div>`:''}<details class="small"><summary class="mute">What is it for?</summary>${esc(m.why)}.<br><a href="https://www.nhs.uk/medicines/${NHS[m.n]||''}/" target="_blank" rel="noopener noreferrer" style="color:var(--plum);font-weight:700">For more information, see the NHS website ›</a></details><div class="seg" style="margin-top:8px">${(m.prn?['Given','Not needed']:['Given','Refused','Not due']).map(o=>`<button data-med="${i}" data-val="${o}" aria-pressed="${v.meds[i]===o}" ${done?'disabled':''}>${o}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="card"><h3>How is ${esc(first)} today?</h3><div class="seg">${['Happy','Okay','Low','Unwell'].map(o=>`<button data-mood="${o}" aria-pressed="${v.mood===o}" ${done?'disabled':''}>${o}</button>`).join('')}</div></div>
+ <div class="card"><div class="row spread" style="margin-bottom:6px"><label class="f" for="note" style="margin:0">Visit notes</label>${SR&&!done?'<button class="mic" id="mic">🎙 Speak</button>':''}</div><textarea id="note" ${done?'disabled':''} placeholder="What happened, and anything the next carer or family should know">${esc(v.note)}</textarea></div>
+ <div class="card"><label class="f">Photos</label>${done?'':`<label class="btn ghost sm" style="display:inline-flex">📷 Add photo<input type="file" id="photo" accept="image/*" capture="environment" hidden></label>`}<div class="thumbs">${ph.map(u=>`<img src="${u}" alt="Visit photo">`).join('')||(done?'<span class="small mute">No photos</span>':'')}</div><p class="small mute" style="margin:6px 0 0">Kept inside the app, not in your phone's gallery.</p></div>
+ ${inV?`<button class="btn" id="checkout" ${medsOk?'':'disabled'}>Check out at ${clock()}</button>${medsOk?'':'<p class="small mute" style="text-align:center">Record each medicine before you check out.</p>'}`:''}
+ ${done?'<p style="text-align:center"><span class="pill p-done">Visit complete</span></p>':''}`:''}
+ </main>${sosBtn}`;
+}
+function emergency(id){
+ const v=S.visits.find(x=>x.id===id);const c=cl(v?.client||'s1');
+ return `<div class="overlay ov-red"><h1>Call 999 first</h1><p style="font-size:18px;margin:0 0 14px">Then read this card to the call handler. Your office has been told.</p>
+ <a class="btn" href="tel:999" style="background:#fff;color:var(--red);font-size:22px">📞 Call 999</a>
+ <p class="small" style="opacity:.85;margin:6px 0 0;text-align:center">Trial: this opens your phone's dialler. Only press call in a real emergency.</p>
+ <div class="ecard"><dl style="margin:0"><dt>Name</dt><dd style="font-size:24px">${esc(c.name)}</dd><dt>NHS number</dt><dd class="big">${esc(c.nhs)}</dd><dt>Date of birth</dt><dd>${esc(c.dob)} (age ${c.age})</dd><dt>Address</dt><dd>${esc(c.addr)}</dd><dt>Conditions</dt><dd>${esc(c.conds)}</dd><dt>Medicines</dt><dd>${c.meds.map(m=>esc(m.n+' '+m.d+(m.prn?' (when needed)':' ('+m.slots.join(', ').toLowerCase()+')'))).join(', ')||'None'}</dd><dt>Allergies</dt><dd>${esc(c.allergy)}</dd><dt>Resuscitation</dt><dd>${esc(c.dnacpr)}</dd><dt>GP</dt><dd>${esc(c.gp)}</dd><dt>Next of kin</dt><dd>${esc(c.kin)}</dd></dl></div>
+ <button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.6);margin-top:14px" data-go="visit-${v?.id}">Close emergency card</button>
+ <p class="small" style="opacity:.85">Sample person. Made-up details, NHS test number format.</p></div>`;
+}
+function boost(){
+ const d=Math.floor(Date.now()/864e5);const i=(d+S.boostExtra)%BOOST.length;const [k,q,a]=BOOST[i];const shown=S.boostShown[i];
+ return `<div class="bar">${brand}<h1>Daily boost</h1><p>One small thing for today. Take it or leave it.</p></div><main>
+ <div class="boost"><span class="pill" style="background:var(--card);color:var(--plum)">${k}</span><p class="q">${esc(q)}</p>${a?(shown?`<p style="font-size:18px;margin:0">✅ ${esc(a)}</p>`:`<button class="btn" id="reveal">Show the answer</button>`):''}</div>
+ <div class="row" style="margin-top:12px">${S.boostExtra<2?`<button class="btn ghost" id="another">Another one</button>`:'<p class="mute small">That\'s plenty for today. See you tomorrow.</p>'}</div>
+ <div class="card" style="margin-top:14px"><h3>How are you today?</h3><div class="seg">${['Great','Fine','Tired','Struggling'].map(o=>`<button data-feel="${o}">${o}</button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">Only you see this, unless you choose to talk to someone.</p></div>
+ </main>${tabs(CT,'boost')}${sosBtn}`;
+}
+function corner(){
+ return `<div class="bar"><button class="back" data-go="more">‹ Me</button><h1>My corner</h1><p>Your private journal. Nobody else can read it.</p></div><main>
+ <div class="card"><div class="row spread" style="margin-bottom:6px"><label class="f" for="jtext" style="margin:0">Write or speak</label>${SR?'<button class="mic" id="jmic">🎙 Speak</button>':''}</div>
+ <textarea id="jtext" placeholder="How did today go? Anything on your mind?"></textarea>
+ <label class="check" style="border:0"><input type="checkbox" id="jconcern">Raise this as a concern with my manager</label>
+ <button class="btn" id="jsave">Save</button></div>
+ ${S.journal.length?S.journal.slice().reverse().map(j=>`<div class="entry"><div class="small mute">${esc(j.when)}${j.concern?' · <span class="pill p-warn">Sent to manager</span>':''}</div><div>${esc(j.text)}</div></div>`).join(''):'<p class="mute">Nothing here yet. After a hard visit, a few words can help.</p>'}
+ <div class="card"><b>Need to talk?</b><p class="small" style="margin:4px 0 0">Your manager, or the free Samaritans line on 116 123, any time of day.</p></div>
+ </main>${tabs(CT,'more')}${sosBtn}`;
+}
+function more(){
+ let used=0;try{used=(localStorage.getItem('careflow_trial_v1')||'').length}catch(e){}
+ const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ return `<div class="bar">${brand}<h1>Me</h1><p>${S.role==='manager'?'On-call manager':'Emma Hughes · Senior carer'}</p></div><main>
+ ${S.role==='carer'?'<button class="btn ghost" data-go="corner" style="margin-bottom:12px">📓 My corner: private journal</button>':''}
+ ${S.role==='carer'?CALL():''}
+ ${S.role==='carer'?`<div class="card"><h3>Automatic driving lock</h3><label class="check" style="border:0;padding:0"><input type="checkbox" id="autodrive" ${S.autoDrive?'checked':''}>Lock the app when I'm driving</label><p class="small mute" style="margin:6px 0 0">Uses your phone's location only to measure speed while the app is open. Above 15 mph it locks, leaving SOS and calls. It unlocks after you've been stopped for a minute. Nothing about where you go is saved.</p>${geoState==='denied'?'<p class="small" style="color:var(--red);margin:6px 0 0">Location is blocked, so this cannot work here. In the installed app your phone will ask for permission.</p>':''}</div>`:''}
+ <div class="card"><h3>Look</h3><div class="seg">${[['auto','Auto (day and night)'],['day','Always day'],['night','Always night']].map(([k,l])=>`<button data-pick-mode="${k}" aria-pressed="${S.themePref===k}">${l}</button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">Auto uses the light theme from 7am and the night theme from 7pm.</p></div>
+ <div class="card"><h3>Switch view</h3><div class="seg"><button data-role="carer" aria-pressed="${S.role==='carer'}">Carer</button><button data-role="manager" aria-pressed="${S.role==='manager'}">Manager</button></div></div>
+ <div class="card"><h3>This trial</h3><p class="small" style="margin:0 0 6px">All data is made up and saved only on this phone (${(used/1024).toFixed(0)} KB used). ${inst?'Running as an installed app.':'Tip: add it to your home screen to open it like an app.'}</p>
+ <p class="small" style="margin:0 0 10px">${navigator.onLine?'Online':'Offline: everything still works'}.</p>
+ <button class="btn ghost" id="reset">Start the day again with fresh sample data</button></div>
+ <div class="card"><h3>What this app can reach on your phone</h3><p class="small" style="margin:0">Nothing in the background. No contacts, messages, location, gallery or other apps. It only asks when you tap: the camera for Add photo, the microphone for Speak, and the dialler for Call. It sends nothing to the internet, and your entries stay inside this app.</p></div>
+ <div class="card"><h3>Coming in the full app</h3><p class="small" style="margin:0">Secure sign-in, live sync with the office, GPS check-in, rota changes, messages, the Learn and Win quiz, recognition awards and more.</p></div>
+ </main>${tabs(S.role==='manager'?MT:CT,'more')}${S.role==='manager'?'':sosBtn}`;
+}
+const QUICK=['Thank you','I understand','I will do that','Noted, thank you','Can you call me, please?','I can\'t do this, please call me'];
+const myMsgs=()=>S.messages.filter(m=>m.to===ME||m.to==='all');
+const unread=()=>S.role==='carer'?myMsgs().filter(m=>!m.readAt).length:0;
+function receipt(m){return `<div class="receipt">Delivered ${esc(m.at)}${m.readAt?` · <b>Read ${esc(m.readAt)}</b>`:''}${m.okAt?` · <b>Understood ${esc(m.okAt)}</b>`:''}${m.confirm&&!m.okAt?' · Waiting for confirmation':''}</div>`}
+function msgs(){
+ const l=myMsgs().slice().reverse();
+ return `<div class="bar">${brand}<h1>Messages</h1><p>From your office. Private to ${COMPANY}.</p></div><main>
+ ${l.map(m=>`<button class="msg ${m.readAt?'':'new'}" data-go="msg-${m.id}"><div class="row spread"><b>${esc(m.about)}</b><span class="small mute">${esc(m.at)}</span></div><div class="small mute">${esc(m.from)}</div><div style="margin-top:4px">${esc(m.text.length>90?m.text.slice(0,90)+'…':m.text)}</div>${m.confirm&&!m.okAt?'<span class="pill p-warn" style="margin-top:6px">Please confirm</span>':''}${m.okAt?'<span class="pill p-done" style="margin-top:6px">Understood</span>':''}</button>`).join('')||'<p class="mute">No messages.</p>'}
+ </main>${tabs(CT,'msgs')}${sosBtn}`;
+}
+function msg(id){
+ const m=S.messages.find(x=>x.id===id);if(!m)return msgs();
+ if(!m.readAt){m.readAt=clock();save()}
+ return `<div class="bar"><button class="back" data-go="msgs">‹ Messages</button><h1>${esc(m.about)}</h1><p>${esc(m.from)} · ${esc(m.at)}</p></div><main>
+ <div class="card"><p style="margin:0;font-size:18px">${esc(m.text)}</p></div>
+ ${m.replies.map(r=>`<div class="bubble"><div class="small mute">${esc(r.who)} · ${esc(r.at)}</div>${esc(r.text)}</div>`).join('')}
+ ${m.confirm?(m.okAt?`<p><span class="pill p-done">You confirmed you understood at ${esc(m.okAt)}</span></p>`:'<button class="btn" id="mok">✓ I understand</button>'):''}
+ ${m.replies.some(r=>r.who!==m.from)?'<p class="small mute">You have replied to this message. For anything else, call the office.</p>':`<div class="card" style="margin-top:12px"><b>Quick reply to ${esc(m.from.split(' (')[0])}</b><div class="seg" style="margin-top:8px">${QUICK.map(q=>`<button data-quick="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+ <details style="margin-top:10px"><summary class="small mute">Add a short note instead</summary><input type="text" id="mrep" maxlength="100" placeholder="Up to 100 characters" style="margin-top:8px"><button class="btn ghost sm" id="msend" style="margin-top:8px">Send note</button></details>
+ <p class="small mute" style="margin:8px 0 0">One reply per message. This isn't a chat.</p></div>`}
+ <p class="small mute">The office can see when you read this message${m.confirm?' and when you confirm it':''}.</p>
+ </main>${sosBtn}`;
+}
+function mMsgs(){
+ const sent=S.messages.slice().reverse();
+ return `<div class="bar">${brand}<h1>Messages</h1><p>Send updates to carers. Private to ${COMPANY}.</p></div><main>
+ <div class="card"><label class="f" for="mto">To</label><select id="mto" class="seg" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)">${TEAM.map(([id,n])=>`<option value="${id}">${esc(n)}</option>`).join('')}<option value="all">Everyone on shift</option></select>
+ <label class="f" for="mabout" style="margin-top:10px">About</label><div class="seg" id="mabout">${['Your visits','About you','Everyone'].map((o,i)=>`<button data-about="${o}" aria-pressed="${i===0}">${o}</button>`).join('')}</div>
+ <label class="f" for="mtext" style="margin-top:10px">Message</label><textarea id="mtext" placeholder="For example: Doris's lunch visit is cancelled today, she is at hospital"></textarea>
+ <label class="check" style="border:0"><input type="checkbox" id="mconf" checked>Ask them to confirm they understand</label>
+ <button class="btn" id="mgo">Send</button></div>
+ <h3>Sent</h3>${sent.map(m=>`<div class="msg"><div class="row spread"><b>To ${m.to==='all'?'everyone':esc(who(m.to))}</b><span class="small mute">${esc(m.about)}</span></div><div style="margin-top:4px">${esc(m.text)}</div>${m.replies.map(r=>`<div class="bubble"><div class="small mute">${esc(r.who)} · ${esc(r.at)}</div>${esc(r.text)}</div>`).join('')}${receipt(m)}</div>`).join('')}
+ <p class="small mute">Try it: send Emma a message, switch to the carer view from Me, open it and tap I understand, then come back here to see the receipts.</p>
+ </main>${tabs(MT,'m-msgs')}`;
+}
+/* manager */
+function mAlerts(){
+ const late=S.visits.filter(v=>v.carer!==ME&&state(v)==='late');const mine_=S.visits.filter(v=>v.carer===ME&&state(v)==='late');
+ const al=S.alerts.slice().reverse();const low=S.visits.filter(v=>['Low','Unwell'].includes(v.mood));
+ const rq=S.requests.filter(r=>r.status==='Sent'),rp=S.reports.filter(r=>r.status==='Sent');const rpl=S.messages.filter(m=>m.replies.length&&!m.seenReply);
+ const n=late.length+mine_.length+al.filter(a=>!a.ok).length+low.length+rq.length+rp.length;
+ return `<div class="bar">${brand}<h1>${n?n+' thing'+(n>1?'s':'')+' need you':'All calm'}</h1><p>On call · ${clock()}</p></div><main>
+ ${al.map(a=>`<div class="alert ${a.ok?'':'red'}"><div class="row spread"><b>${esc(a.title)}</b><span class="small mute">${esc(a.at)}</span></div><p style="margin:4px 0 8px">${esc(a.text)}</p>${a.ok?'<span class="pill p-done">Handled</span>':`<div class="row wrap"><a class="btn sm" href="tel:07700900000">Call ${esc(a.who.split(' ')[0])}</a><button class="btn ghost sm" data-ack="${a.id}">Mark handled</button></div>`}</div>`).join('')}
+ ${rq.map(r=>`<div class="alert ${r.urgent?'red':'amber'}"><div class="row spread"><b>Client request: ${esc(cl(r.client).name)}</b><span class="small mute">${esc(r.at)}</span></div>${r.urgent?'<span class="pill p-late">Urgent: medicines due</span>':''}<p style="margin:4px 0 8px">${esc(r.type)}: “${esc(r.text)}”<br><span class="small mute">Passed on by ${esc(r.by)} · private to the office</span></p><div class="row wrap"><button class="btn sm" data-rq="${r.id}" data-ok="1">Done, tell carer</button><button class="btn ghost sm" data-rq="${r.id}" data-ok="0">Can't do it</button></div></div>`).join('')}
+ ${rp.map(r=>`<div class="alert amber"><div class="row spread"><b>Task reported: ${esc(cl(r.client).name)}</b><span class="small mute">${esc(r.at)}</span></div><p style="margin:4px 0 8px">“${esc(r.taskText)}” marked <b>${esc(r.reason.toLowerCase())}</b>${r.note?': '+esc(r.note):''}<br><span class="small mute">From Emma Hughes · you set this task</span></p><div class="row wrap"><button class="btn sm" data-rp="${r.id}" data-ok="1">I'll update the care plan</button><button class="btn ghost sm" data-rp="${r.id}" data-ok="0">Keep it as is</button></div></div>`).join('')}
+ ${[...late,...mine_].map(v=>`<div class="alert red"><b>Late visit</b><p style="margin:4px 0 8px">${esc(who(v.carer))} hasn't checked in to ${esc(cl(v.client).name)} (due ${v.start}).</p><div class="row wrap"><a class="btn sm" href="tel:07700900000">Call carer</a><button class="btn ghost sm" data-go="m-team">Find cover</button></div></div>`).join('')}
+ ${low.map(v=>`<div class="alert amber"><b>${esc(cl(v.client).name)} seemed ${v.mood.toLowerCase()}</b><p style="margin:4px 0 0" class="small">${esc(who(v.carer))}: ${esc(v.note)||'No note'}</p></div>`).join('')}
+ <div class="alert amber"><b>Tom Davies: moving and handling training</b><p class="small" style="margin:4px 0 0">Runs out in 11 days. Reminder sent to Tom.</p></div>
+ <p class="small mute">Try it: switch to the carer view, hold the SOS button, report a task, send a client request or raise a concern in My corner, then come back here.</p>
+ </main>${tabs(MT,'m-alerts')}`;
+}
+function mLive(){
+ const vs=S.visits.slice().sort((a,b)=>toMin(a.start)-toMin(b.start));const c=s=>vs.filter(v=>state(v)===s).length;
+ return `<div class="bar">${brand}<h1>Today's visits</h1><p>${clock()} · updates as carers check in</p></div><main>
+ <div class="kpis"><div><b>${c('done')}</b><span>done</span></div><div><b>${c('in')}</b><span>happening now</span></div><div><b style="color:${c('late')?'var(--red)':'inherit'}">${c('late')}</b><span>late</span></div></div>
+ ${vs.map(v=>{const k=cl(v.client);return `<div class="visit" style="--c:${TYPES[k.type][1]}"><div class="row spread"><b>${v.start}–${v.end}</b>${pill(v)}</div><div>${esc(k.name)}</div><div class="small mute">${esc(who(v.carer))}${v.inAt?' · in at '+v.inAt:''}${v.outAt?' · out at '+v.outAt:''}</div>${v.note&&v.status==='done'?`<div class="small" style="margin-top:4px">“${esc(v.note.slice(0,110))}${v.note.length>110?'…':''}”</div>`:''}</div>`}).join('')}
+ </main>${tabs(MT,'m-live')}`;
+}
+function mTeam(){
+ return `<div class="bar">${brand}<h1>Team</h1><p>${TEAM.length} people on today</p></div><main>
+ ${TEAM.map(([id,n,r])=>{const cur=S.visits.find(v=>v.carer===id&&v.status==='in');const nx=S.visits.filter(v=>v.carer===id&&v.status==='sch').sort((a,b)=>toMin(a.start)-toMin(b.start))[0];
+  return `<div class="card"><div class="row spread"><div><b>${esc(n)}</b><div class="small mute">${esc(r)}</div></div><a class="btn ghost sm" href="tel:07700900000">Call</a></div><p class="small" style="margin:6px 0 0">${cur?'With '+esc(cl(cur.client).name)+' since '+cur.inAt:nx?'Next: '+esc(cl(nx.client).name)+' at '+nx.start:(id==='c8'?'Live-in with Harold Brooks':'No more visits today')}</p></div>`}).join('')}
+ <p class="small mute">Phone numbers are placeholders in this trial.</p></main>${tabs(MT,'m-team')}`;
+}
+function driving(){
+ return `<div class="overlay ov-plum" style="justify-content:space-between;text-align:center"><div>${brand.replace('class="brand"','class="brand" style="justify-content:center"')}<h1 style="margin-top:40px">Drive safely</h1><p style="font-size:18px">${S.autoLocked?'We noticed you are driving, so the app is locked.':'The app is locked while you drive.'} Your next visit is ${(()=>{const n=mine().find(v=>v.status!=='done');return n?esc(cl(n.client).name)+' at '+n.start:'none'})()}.</p></div>
+ <div><button class="sos" id="sos" style="position:relative;left:auto;bottom:auto;margin:0 auto 24px;width:120px;height:120px;font-size:28px" aria-label="SOS. Press and hold for 3 seconds"><svg viewBox="0 0 86 86" style="inset:-8px;width:136px;height:136px"><circle cx="43" cy="43" r="40"/></svg>SOS<small>hold 3s</small></button>
+ <div class="row" style="margin-bottom:10px"><a class="btn ghost sm" style="flex:1" href="tel:${OFFICE.num.replace(/ /g,'')}">📞 Office</a><a class="btn ghost sm" style="flex:1" href="tel:${ONCALL.num.replace(/ /g,'')}">📞 On call</a></div><button class="btn" id="parked">I've parked</button><p class="small" style="opacity:.8;margin-top:8px">${S.autoLocked?'It also unlocks by itself a minute after you stop.':''}</p></div></div>`;
+}
+function sosScreen(){
+ const a=S.alerts.filter(x=>x.kind==='sos').pop();
+ return `<div class="overlay ov-red"><h1>SOS sent</h1><p style="font-size:19px">${a&&a.queued?'No signal right now. Your alert is saved and will send the moment you have signal.':'Your office has your location and knows you need help. If nobody answers in 2 minutes, it goes to the next manager.'}</p>
+ <a class="btn" href="tel:999" style="background:#fff;color:var(--red);font-size:22px;margin-top:10px">📞 Call 999</a>
+ <p class="small" style="opacity:.85;text-align:center">Trial: the office alert is pretend. Only call 999 in a real emergency.</p>
+ <div style="flex:1"></div><button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.6)" id="safe">I'm safe now. Cancel the alert</button></div>`;
+}
+
+/* ---------- speech ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function dictate(btn,ta,onText){
+ if(rec){rec.stop();return}
+ try{rec=new SR();rec.lang='en-GB';rec.interimResults=false;rec.continuous=false;
+  rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join(' ');ta.value=(ta.value?ta.value.trimEnd()+' ':'')+t.charAt(0).toUpperCase()+t.slice(1)+'.';onText&&onText()};
+  rec.onend=()=>{rec=null;btn.classList.remove('on');btn.textContent='🎙 Speak'};
+  rec.onerror=()=>toast('Voice notes need microphone permission');
+  rec.start();btn.classList.add('on');btn.textContent='■ Stop';}catch(e){rec=null;toast('Voice notes are not available here')}
+}
+function say(t){
+ if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){toast('Read-aloud is blocked here. Open the app in Chrome to listen.');return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;const vs=speechSynthesis.getVoices();const gb=vs.find(v=>/en[-_]GB/i.test(v.lang));if(gb)u.voice=gb;
+  let started=false;u.onstart=()=>{started=true};u.onerror=()=>toast('Read-aloud is blocked here. Open the app in Chrome to listen.');
+  speechSynthesis.speak(u);toast('Reading aloud. Check your volume.');setTimeout(()=>{if(!started&&!speechSynthesis.speaking)toast('Read-aloud did not start here. Open the app in Chrome, or turn up the volume.')},2500)}catch(e){toast('Read-aloud is blocked here. Open the app in Chrome to listen.')}}
+
+/* ---------- photos ---------- */
+function shrink(file){return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=640,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};img.onerror=no;img.src=u})}
+
+/* ---------- SOS hold ---------- */
+function bindSos(){
+ const b=$('#sos');if(!b)return;let t=null;
+ const start=e=>{e.preventDefault();b.classList.add('hold');buzz(30);t=setTimeout(()=>{t=null;b.classList.remove('hold');fireSos()},3000)};
+ const stop=()=>{if(t){clearTimeout(t);t=null;b.classList.remove('hold');toast('Keep holding for 3 seconds to send SOS')}};
+ b.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function fireSos(){
+ buzz([200,100,200,100,400]);
+ const cur=S.visits.find(v=>v.carer===ME&&v.status==='in');
+ S.alerts.push({id:'a'+Date.now(),day:S.day,kind:'sos',title:'SOS from Emma Hughes',who:'Emma Hughes',text:cur?'At '+cl(cur.client).name+', '+cl(cur.client).addr:'Location shared from phone (trial).',at:clock(),queued:!navigator.onLine,ok:false});
+ save();go('sos');
+}
+
+/* ---------- sheets: report a task, client request ---------- */
+function sheet(html,onSend){
+ const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div role="dialog" aria-modal="true">${html}<div class="row" style="margin-top:14px"><button class="btn ghost" data-x>Cancel</button><button class="btn" data-send>Send</button></div></div>`;
+ document.body.appendChild(d);const close=()=>d.remove();
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))close();const p=e.target.closest('[data-pick]');if(p){[...p.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===p));const u=d.querySelector('#urg');if(u)u.hidden=!(p.dataset.pick==='Cancel a visit'&&u.dataset.meds==='1')}
+  if(e.target.closest('[data-send]')){const pick=d.querySelector('[data-pick][aria-pressed=true]');if(!pick){toast('Please choose an option');return}if(onSend(pick.dataset.pick,d.querySelector('textarea').value.trim())!==false)close()}});
+}
+function openReport(c,i){
+ if(repOf(c.id,i)?.status==='Sent'){toast('Already reported. Waiting for a reply.');return}
+ sheet(`<h2>Report this task</h2><p style="margin:0 0 10px"><b>${esc(c.tasks[i])}</b></p><p class="small mute">Carers can't remove or change tasks. Your report goes to ${SETBY}, who set it.</p>
+ <div class="seg">${['Repeated','Not appropriate','Needs changing'].map(o=>`<button data-pick="${o}" aria-pressed="false">${o}</button>`).join('')}</div>
+ <label class="f" for="rnote" style="margin-top:12px">Add a note (optional)</label><textarea id="rnote" placeholder="For example: this is the same as 'Personal care' above"></textarea>`,
+ (reason,note)=>{S.reports.push({id:'r'+Date.now(),client:c.id,task:i,taskText:c.tasks[i],reason,note,at:clock(),status:'Sent'});save();toast('Report sent to '+SETBY.split(' (')[0]);render()});
+}
+function openRequest(v,c){
+ const hasMeds=c.meds.some(m=>!m.prn);
+ sheet(`<h2>Request from ${esc(c.name.split(' ')[0])}</h2><p class="small mute">Goes privately to the office. It is not added to the care notes and other carers can't see it.</p>
+ <div class="seg">${['Cancel a visit','Change a time','A preference'].map(o=>`<button data-pick="${o}" aria-pressed="false">${o}</button>`).join('')}</div>
+ <p id="urg" data-meds="${hasMeds?1:0}" hidden class="rstat" style="margin-top:10px">⚠ ${esc(c.name.split(' ')[0])} has medicines on their visits, so the office will see this as urgent.</p>
+ <label class="f" for="qnote" style="margin-top:12px">What did they ask for?</label><textarea id="qnote" placeholder="For example: can tomorrow's lunch visit be at 1pm instead, as her daughter is coming"></textarea>`,
+ (type,text)=>{if(!text){toast('Please say what they asked for');return false}S.requests.push({id:'q'+Date.now(),visit:v.id,client:c.id,type,text,urgent:type==='Cancel a visit'&&hasMeds,at:clock(),status:'Sent',by:'Emma Hughes'});save();toast('Sent privately to the office');render()});
+}
+
+/* ---------- router ---------- */
+function render(){
+ const h=route;
+ if(S.driving&&h!=='sos'){$('#app').innerHTML=driving();bindSos();$('#parked').onclick=()=>{S.driving=false;S.autoLocked=false;save();render()};return}
+ let html;
+ if(!S.role)html=welcome();
+ else if(h.startsWith('visit-'))html=visit(h.slice(6));
+ else if(h.startsWith('emergency-'))html=emergency(h.slice(10));
+ else if(h==='sos')html=sosScreen();
+ else if(h==='boost')html=boost();else if(h==='corner')html=corner();else if(h==='more')html=more();
+ else if(h==='msgs')html=msgs();else if(h.startsWith('msg-'))html=msg(h.slice(4));else if(h==='m-msgs')html=mMsgs();
+ else if(h==='m-live')html=mLive();else if(h==='m-team')html=mTeam();else if(h==='m-alerts')html=mAlerts();
+ else html=S.role==='manager'?mAlerts():today();
+ $('#app').innerHTML=html;bind(h);
+}
+let route=location.hash.slice(1)||'';
+function go(h){route=h||'';try{history.pushState(null,'','#'+route)}catch(e){}render();scrollTo(0,0)}
+function bind(h){
+ bindSos();
+ $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ $$('[data-role]').forEach(b=>b.onclick=()=>{S.role=b.dataset.role;save();go(S.role==='manager'?'m-alerts':'today')});
+ $('#drive')&&($('#drive').onclick=()=>{S.driving=true;S.autoLocked=false;save();render()});
+ $('#autodrive')&&($('#autodrive').onchange=e=>{S.autoDrive=e.target.checked;save();if(S.autoDrive){startDriveWatch();toast('Your phone may ask to use your location. Tap Allow.')}else stopDriveWatch();setTimeout(render,400)});
+ $('#safe')&&($('#safe').onclick=()=>{const a=S.alerts.filter(x=>x.kind==='sos').pop();if(a){a.ok=true;a.text+=' Carer marked themselves safe at '+clock()+'.'}save();toast('Alert cancelled. Glad you are safe.');S.driving=false;go('today')});
+ $$('[data-rq]').forEach(b=>b.onclick=()=>{const r=S.requests.find(x=>x.id===b.dataset.rq);r.status='Done';r.reply=b.dataset.ok==='1'?'Office: done. We have made the change and told the family.':'Office: we can\'t do this one. We will call '+cl(r.client).name.split(' ')[0]+' to explain.';save();toast('Carer has been told');render()});
+ $$('[data-rp]').forEach(b=>b.onclick=()=>{const r=S.reports.find(x=>x.id===b.dataset.rp);r.status='Done';r.reply=b.dataset.ok==='1'?SETBY.split(' (')[0]+': thanks, I will update the care plan.':SETBY.split(' (')[0]+': thanks, we need to keep this task for now.';save();toast('Carer has been told');render()});
+ $$('[data-ack]').forEach(b=>b.onclick=()=>{const a=S.alerts.find(x=>x.id===b.dataset.ack);a.ok=true;save();render()});
+ $$('[data-pick-mode]').forEach(b=>b.onclick=()=>{S.themePref=b.dataset.pickMode;save();applyMode();render()});
+ if(h.startsWith('msg-')){const m=S.messages.find(x=>x.id===h.slice(4));
+  $('#mok')&&($('#mok').onclick=()=>{m.okAt=clock();save();toast('Thanks. The office can see you confirmed.');render()});
+  const send=t=>{m.replies.push({who:'Emma Hughes',at:clock(),text:t});if(m.confirm&&!m.okAt&&/understand|will do|noted/i.test(t))m.okAt=clock();save();toast('Reply sent to the office');render()};
+  $$('[data-quick]').forEach(b=>b.onclick=()=>send(b.dataset.quick));
+  $('#msend')&&($('#msend').onclick=()=>{const t=$('#mrep').value.trim();if(!t){toast('Type a short note first');return}send(t)})}
+ if(h==='m-msgs'){$$('[data-about]').forEach(b=>b.onclick=()=>{$$('[data-about]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#mgo').onclick=()=>{const t=$('#mtext').value.trim();if(!t){toast('Write a message first');return}const to=$('#mto').value;
+   S.messages.push({id:'m'+Date.now(),to,from:'Joanne Pike (care manager)',about:$('[data-about][aria-pressed=true]').dataset.about,text:t,at:clock(),confirm:$('#mconf').checked,readAt:null,okAt:null,replies:[]});save();toast('Sent');render()}}
+ $('#fresh')&&($('#fresh').onclick=()=>{const r=S.role;S=seed({role:r,journal:S.journal,alerts:[],practice:true});save();toast('Fresh demo day ready');render();scrollTo(0,0)});
+ $('#reset')&&($('#reset').onclick=()=>{const r=S.role;S=seed({role:r,journal:S.journal,alerts:[],practice:true});save();toast('Fresh sample day ready');render()});
+ /* visit */
+ const v=h.startsWith('visit-')&&S.visits.find(x=>x.id===h.slice(6));
+ if(h.startsWith('emergency-')){const ev=S.visits.find(x=>x.id===h.slice(10));if(ev&&!S.alerts.some(a=>a.kind==='em'&&a.visit===ev.id)){S.alerts.push({id:'e'+Date.now(),day:S.day,kind:'em',visit:ev.id,title:'Emergency at '+cl(ev.client).name,who:who(ev.carer),text:who(ev.carer)+' opened the emergency card and was told to call 999.',at:clock(),ok:false});save()}}
+ if(!v)return;const c=cl(v.client);
+ $$('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say==='brief'?c.brief+' Risks: '+c.risks.join('. '):b.closest('.card').querySelector('p').textContent));
+ $('#checkin')&&($('#checkin').onclick=()=>{v.status='in';v.inAt=clock();save();buzz(40);toast('Checked in at '+v.inAt);render()});
+ $$('[data-task]').forEach(b=>b.onchange=()=>{const i=+b.dataset.task;v.tasks=b.checked?[...v.tasks,i]:v.tasks.filter(x=>x!==i);save()});
+ const keepNote=()=>{const n=$('#note');if(n)v.note=n.value};
+ $$('[data-med]').forEach(b=>b.onclick=()=>{keepNote();v.meds[b.dataset.med]=b.dataset.val;save();render()});
+ $$('[data-mood]').forEach(b=>b.onclick=()=>{keepNote();v.mood=b.dataset.mood;save();render()});
+ $('#note')&&($('#note').oninput=e=>{v.note=e.target.value;save()});
+ $('#mic')&&($('#mic').onclick=e=>dictate(e.currentTarget,$('#note'),()=>{v.note=$('#note').value;save()}));
+ $('#photo')&&($('#photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const u=await shrink(f);(S.photos[v.id]=S.photos[v.id]||[]).push(u);if(!save())S.photos[v.id].pop();keepNote();render();toast('Photo added')}catch(err){toast('Could not read that photo')}});
+ $$('[data-rep]').forEach(b=>b.onclick=()=>openReport(c,+b.dataset.rep));
+ $$('[data-how]').forEach(b=>b.onclick=()=>{const d=$('#how-'+b.dataset.how);d.hidden=!d.hidden;b.setAttribute('aria-expanded',String(!d.hidden))});
+ $$('.task').forEach(row=>{let t=null,long=false;const i=+row.dataset.rt;
+  row.addEventListener('pointerdown',()=>{long=false;t=setTimeout(()=>{t=null;long=true;buzz(25);openReport(c,i)},550)});
+  ['pointerup','pointerleave','pointercancel','pointermove'].forEach(ev=>row.addEventListener(ev,e=>{if(ev==='pointermove'&&Math.abs(e.movementY||0)<4)return;if(t){clearTimeout(t);t=null}}));
+  row.addEventListener('click',e=>{if(long){e.preventDefault();e.stopPropagation();long=false}},true);
+  row.addEventListener('contextmenu',e=>e.preventDefault())});
+ $('#creq')&&($('#creq').onclick=()=>{keepNote();openRequest(v,c)});
+ $('#checkout')&&($('#checkout').onclick=()=>{keepNote();v.status='done';v.outAt=clock();save();buzz(40);toast('Visit complete. Notes sent to the office.');go('today')});
+}
+/* boost and corner bindings run after render via delegation */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='reveal'){const d=Math.floor(Date.now()/864e5);S.boostShown[(d+S.boostExtra)%BOOST.length]=1;save();render()}
+ if(t.id==='another'){S.boostExtra++;save();render()}
+ if(t.dataset.feel){toast(t.dataset.feel==='Struggling'?'Thanks for saying. My corner has a private journal and support numbers.':'Thanks. Have a good shift.');if(t.dataset.feel==='Struggling')setTimeout(()=>go('corner'),1200)}
+ if(t.id==='jmic')dictate(t,$('#jtext'));
+ if(t.id==='jsave'){const x=$('#jtext').value.trim();if(!x){toast('Write something first');return}const con=$('#jconcern').checked;
+  S.journal.push({when:new Date().toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}),text:x,concern:con});
+  if(con)S.alerts.push({id:'j'+Date.now(),day:S.day,kind:'concern',title:'Concern raised by Emma Hughes',who:'Emma Hughes',text:x,at:clock(),ok:false});
+  save();toast(con?'Saved, and sent to your manager':'Saved privately');render()}
+});
+const sync=()=>{route=location.hash.slice(1)||'';render()};
+addEventListener('popstate',sync);addEventListener('hashchange',()=>{if(location.hash.slice(1)!==route)sync()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute('href').slice(1))}});
+addEventListener('online',()=>{const q=S.alerts.filter(a=>a.queued);if(q.length){q.forEach(a=>a.queued=false);save();toast('Signal back: queued SOS sent')}});
+setInterval(()=>{applyMode();if(!document.hidden&&!document.activeElement?.matches('textarea,input'))render()},60000);
+render();
+startDriveWatch();
+const sp=$('#splash');requestAnimationFrame(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),260)});
+/* offline support when installed from a web address (not available inside Claude's preview) */
+try{if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
