@@ -211,7 +211,7 @@ save();
 const cl=id=>CLIENTS.find(c=>c.id===id);const who=id=>(TEAM.find(t=>t[0]===id)||[,'Unassigned'])[1];
 const state=v=>v.status==='done'?'done':v.status==='in'?'in':(toMin(v.start)+15<nowMin()?'late':'sch');
 const PILL={done:['p-done','Done'],in:['p-in','In progress'],sch:['p-sch','Coming up'],late:['p-late','Due now']};
-const pill=v=>{const s=state(v),[c,t]=PILL[s];return `<span class="pill ${c}">${v.carer!==ME&&s==='late'?'Late: not checked in':t}</span>`};
+const pill=v=>{if(v.outcome)return `<span class="pill p-warn">Not completed</span>`;const s=state(v),[c,t]=PILL[s];return `<span class="pill ${c}">${v.carer!==ME&&s==='late'?'Late: not checked in':t}</span>`};
 const NHS={"Donepezil": "donepezil", "Paracetamol": "paracetamol-for-adults", "Lorazepam": "lorazepam", "Metformin": "metformin", "Atorvastatin": "atorvastatin", "Amlodipine": "amlodipine", "Senna": "senna", "Apixaban": "apixaban", "Sodium valproate": "sodium-valproate", "Furosemide": "furosemide"};
 const SETBY='Joanne Pike (care manager)';
 const repOf=(cid,i)=>S.reports.filter(r=>r.client===cid&&r.task===i).pop();
@@ -261,7 +261,10 @@ function visit(id){
  <button class="btn ghost" id="creq" style="margin-bottom:12px">💬 ${esc(first)} wants to cancel or change a visit</button>
  ${S.requests.filter(r=>r.client===c.id).map(r=>`<div class="rstat">${esc(r.type)}${r.urgent?' · <span class="pill p-late">Urgent</span>':''}: “${esc(r.text)}”<br><b>${r.status==='Sent'?'Sent privately to the office at '+esc(r.at)+'. Waiting for a reply.':esc(r.reply)}</b></div>`).join('')}
  ${!inV&&!done?`<button class="btn" id="checkin">Check in at ${clock()}</button><p class="small mute">The full app confirms you're at the right address. In this trial it just records the time.</p>`:''}
- ${inV||done?`
+ ${!done?`<button class="btn ghost" id="nocomp" style="margin-bottom:12px;border-color:var(--warn);color:var(--warn)">⚠ Can't complete this visit</button>`:''}
+ ${v.outcome?`<div class="card" style="border-left:5px solid var(--warn)"><h3>Visit not completed</h3><p style="margin:0 0 6px"><b>${esc(v.outcome)}</b>${v.outNote?': '+esc(v.outNote):''}</p><p class="small" style="margin:0 0 6px">Recorded at ${esc(v.outAt)}. The office was told straight away${OUT_URGENT.includes(v.outcome)||dueMeds(c,v).some(([m])=>!m.prn)?' and marked it urgent':''}.</p>
+ <div class="small"><b>Every task:</b> ${esc(v.outcome)}</div>${dueMeds(c,v).filter(([m])=>!m.prn).map(([m])=>`<div class="small"><b>${esc(m.n)} ${esc(m.d)}:</b> not given, ${esc(v.outcome.toLowerCase())}</div>`).join('')}</div>`:''}
+ ${(inV||done)&&!v.outcome?`
  <div class="card" style="background:var(--plum2)"><div class="row spread"><b>Last visit</b><button class="mic" data-say="prev">▶ Listen</button></div><p style="margin:4px 0 0">${esc(prevNote)}</p></div>
  <p class="small mute">Checked in at ${v.inAt}${done?', checked out at '+v.outAt:''}</p>
  <div class="card"><h3>Tasks</h3><p class="small mute" style="margin:0">Tap a task to see how to do it. Press and hold to report it.</p>${c.tasks.map((t,i)=>{const r=repOf(c.id,i);return `<div class="task" data-rt="${i}"><label class="check" style="flex:none;padding-right:0"><input type="checkbox" data-task="${i}" aria-label="Done: ${esc(t)}" ${v.tasks.includes(i)?'checked':''} ${done?'disabled':''}></label><button class="ttext" data-how="${i}" aria-expanded="false">${esc(t)} <span class="mute small">How ›</span></button><button class="more" data-rep="${i}" aria-label="Report this task">⋯</button></div><div class="how" id="how-${i}" hidden>${c.how&&c.how[i]?`${esc(c.how[i][0])}<div class="small mute" style="margin-top:6px">${c.how[i][1]==='a'?'From '+esc(c.name.split(' ')[0])+'\'s initial assessment':'Added by '+SETBY}</div>`:'<span class="mute">No instructions yet. The office has been asked to add them.</span>'}</div>${r?`<div class="rstat">${r.status==='Sent'?'Reported as '+esc(r.reason.toLowerCase())+'. Sent to '+SETBY+', waiting for a reply.':esc(r.reply)}</div>`:''}`}).join('')}</div>
@@ -315,6 +318,21 @@ function more(){
  <div class="card"><h3>What this app can reach on your phone</h3><p class="small" style="margin:0">Nothing in the background. No contacts, messages, location, gallery or other apps. It only asks when you tap: the camera for Add photo, the microphone for Speak, and the dialler for Call. It sends nothing to the internet, and your entries stay inside this app.</p></div>
  <div class="card"><h3>Coming in the full app</h3><p class="small" style="margin:0">Secure sign-in, live sync with the office, GPS check-in, rota changes, messages, the Learn and Win quiz, recognition awards and more.</p></div>
  </main>${tabs(S.role==='manager'?MT:CT,'more')}${S.role==='manager'?'':sosBtn}`;
+}
+const OUTCOMES=['Frustrated visit: no access','Client not available','Client wants to cancel this visit','Visit not needed'];
+const OUT_URGENT=['Frustrated visit: no access','Client not available'];
+function openOutcome(v,c){
+ const hasMeds=dueMeds(c,v).some(([m])=>!m.prn);const first=c.name.split(' ')[0];
+ sheet(`<h2>Can't complete this visit</h2><p class="small mute">Choose what happened. Every task${hasMeds?' and medicine':''} will be recorded with this reason, and the office is told straight away.</p>
+ <div class="seg" style="flex-direction:column;align-items:stretch">${OUTCOMES.map(o=>`<button data-pick="${o}" aria-pressed="false" style="text-align:left">${o}</button>`).join('')}</div>
+ <p class="rstat" style="margin-top:10px">If ${esc(first)} doesn't answer: knock again, phone them, look through a window if safe, and call the office before you leave. Never assume they are out. Call 999 if you think they are hurt.</p>
+ ${hasMeds?`<p class="small" style="color:var(--red);margin:6px 0">${esc(first)} has medicines due at this visit, so this will be urgent for the office.</p>`:''}
+ <label class="f" for="onote" style="margin-top:10px">Short note (optional)</label><textarea id="onote" maxlength="200" placeholder="For example: no answer at 18:05, curtains closed, neighbour has not seen her today"></textarea>`,
+ (reason,note)=>{v.outcome=reason;v.outNote=note;v.inAt=v.inAt||clock();v.outAt=clock();v.status='done';v.tasks=[];
+  dueMeds(c,v).filter(([m])=>!m.prn).forEach(([,i])=>v.meds[i]='Not given');
+  const urgent=OUT_URGENT.includes(reason)||hasMeds;
+  S.alerts.push({id:'o'+Date.now(),day:S.day,kind:'outcome',title:(urgent?'Urgent: ':'')+'Visit not completed: '+c.name,who:who(v.carer),text:reason+(note?'. "'+note+'"':'')+'. '+who(v.carer)+' at '+clock()+'.'+(OUT_URGENT.includes(reason)?' Start the no-response procedure: call the client and next of kin.':'')+(hasMeds?' Medicines were due and not given.':''),at:clock(),ok:false});
+  save();buzz(40);toast('Recorded. The office has been told.');render()});
 }
 const QUICK=['Thank you','I understand','I will do that','Noted, thank you','Can you call me, please?','I can\'t do this, please call me'];
 const myMsgs=()=>S.messages.filter(m=>m.to===ME||m.to==='all');
@@ -510,6 +528,7 @@ function bind(h){
   row.addEventListener('click',e=>{if(long){e.preventDefault();e.stopPropagation();long=false}},true);
   row.addEventListener('contextmenu',e=>e.preventDefault())});
  $('#creq')&&($('#creq').onclick=()=>{keepNote();openRequest(v,c)});
+ $('#nocomp')&&($('#nocomp').onclick=()=>{keepNote();openOutcome(v,c)});
  $('#checkout')&&($('#checkout').onclick=()=>{keepNote();v.status='done';v.outAt=clock();save();buzz(40);toast('Visit complete. Notes sent to the office.');go('today')});
 }
 /* boost and corner bindings run after render via delegation */
