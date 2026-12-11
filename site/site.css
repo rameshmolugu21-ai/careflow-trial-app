@@ -176,3 +176,11 @@ footer .brand{color:#fff}
 .desk>.btn{white-space:nowrap}
 .menu summary{white-space:nowrap}
 @media (max-width:860px){.desk>.btn{display:none}.hero .phones{display:none}}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f5faff;font-size:.85rem;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+dl.sum{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:10px 0 0}
+dl.sum dt{color:var(--mute)}dl.sum dd{margin:0;text-align:right;font-weight:600}
+@media (max-width:860px){.nav a{white-space:nowrap}}
