@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A phone app trial for carers and care managers, with made-up sample visits saved only on the phone. Carers see today's visits, check in and out, record tasks, medicines, notes and photos, and have an SOS button, client emergency card, daily boost and a private journal. Managers see alerts, live visits and their team. Like a care visit recording or domiciliary care rostering app.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#e6f2fb">
+<meta name="theme-color" content="#cfe4f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,7 +23,7 @@
    COLOUR and TYPE: deep plum bars, white cards, coral for the next action, red only for danger; the phone's own system font so it opens instantly offline.
    LAYOUT: top bar, one scrolling column, bottom tab bar, safe-area padding for notches. */
 :root{color-scheme:light;
---bg:#f5f9fc;--card:#ffffff;--ink:#1b2a38;--mute:#5a6b7b;--line:#e1eaf2;--head:#e6f2fb;--headink:#15324b;
+--bg:#e2eef9;--card:#ffffff;--ink:#1b2a38;--mute:#52606e;--line:#d2e1ee;--head:#cfe4f6;--headink:#15324b;
 --plum:#2a72bd;--plum2:#e5f0fa;--coral:#2a72bd;--coral2:#e5f0fa;--red:#c62828;--red2:#fde7e6;
 --ok:#1d7748;--ok2:#e3f4ea;--warn:#985700;--warn2:#fff3dd;--soft:#f0f6fb;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -43,7 +43,7 @@ button,input,textarea,select{font:inherit;font-size:16px;color:inherit}button{cu
 .bar .brand small{font-weight:500;opacity:.75}
 .bar h1{color:var(--headink);margin:8px 0 0}.bar p{margin:2px 0 0;opacity:.85;font-size:15px}
 .back{background:none;border:0;color:var(--plum);font-weight:700;padding:6px 0;min-height:40px;font-size:16px}
-main{padding:14px 14px calc(var(--sb) + 150px)}
+main{padding:14px 14px calc(var(--sb) + 96px)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px 18px;min-height:52px;font-weight:700;background:var(--coral);color:#fff;font-size:17px;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
@@ -77,6 +77,11 @@ label.f{display:block;font-weight:700;margin:0 0 6px}
 .receipt{font-size:13px;color:var(--mute);margin-top:6px}.receipt b{color:var(--ok)}
 .bubble{background:var(--soft);border-radius:14px;padding:10px 12px;margin:8px 0}
 .sos{position:fixed;left:50%;margin-left:-37px;bottom:calc(var(--sb) + 22px);width:74px;height:74px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:900;font-size:18px;z-index:6;box-shadow:0 8px 22px -6px rgba(198,40,40,.6);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sostop{position:fixed;top:calc(var(--st) + 8px);right:max(12px,calc(50vw - 248px));height:36px;padding:0 14px;border-radius:18px;border:2px solid var(--red);background:var(--card);color:var(--red);font-weight:900;font-size:15px;z-index:6;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sostop::before{content:"";position:absolute;inset:0;width:0;background:var(--red);transition:width .15s}
+.sostop.hold::before{width:100%;transition:width 3s linear}.sostop span{position:relative}.sostop.hold{color:#fff}.sostop small{font-weight:600;font-size:11px;opacity:.85}
+.callstrip{display:flex;gap:8px;margin-top:10px}.callstrip a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}.callstrip a.main{background:var(--plum);border-color:var(--plum);color:#fff}
+.armed{position:fixed;inset:0;z-index:40;background:rgba(150,20,20,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}.armed .n{font-size:96px;font-weight:900;line-height:1;margin:16px 0}.armed button{width:100%;max-width:340px;margin-top:12px}
 .sos svg{position:absolute;inset:-6px;width:86px;height:86px;transform:rotate(-90deg);pointer-events:none}
 .sos circle{fill:none;stroke:var(--red);stroke-width:5;stroke-dasharray:251;stroke-dashoffset:251}
 .sos.hold circle{transition:stroke-dashoffset 3s linear;stroke-dashoffset:0}
@@ -113,7 +118,7 @@ label.f{display:block;font-weight:700;margin:0 0 6px}
 .sheet{position:fixed;inset:0;z-index:25;background:rgba(20,10,30,.5);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(var(--sb) + 18px);max-height:90vh;overflow-y:auto}
 .splash{position:fixed;inset:0;background:var(--head);display:flex;align-items:center;justify-content:center;z-index:40;transition:opacity .25s}
-@media(prefers-reduced-motion:reduce){.toast,.splash{transition:none}.sos.hold circle{transition-duration:0s}}
+@media(prefers-reduced-motion:reduce){.toast,.splash{transition:none}.sos.hold circle{transition-duration:0s}.sostop.hold::before{transition-duration:0s}}
 </style>
 </head>
 <body>
@@ -175,7 +180,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='18';
+const APP_VERSION='19';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -194,7 +199,7 @@ const officeOpen=()=>{const d=new Date(),h=d.getHours()+d.getMinutes()/60;return
 const SLOTS=[['Morning',0],['Lunch',11*60],['Tea',14*60],['Evening',17*60+30],['Bedtime',20*60+30]];
 const slotOf=t=>{const m=toMin(t);let r='Morning';for(const [n,a] of SLOTS)if(m>=a)r=n;return r};
 const dueMeds=(c,v)=>c.meds.map((m,i)=>[m,i]).filter(([m])=>m.prn||m.slots.includes(slotOf(v.start)));
-function applyMode(){const P=S?.themePref||'auto',h=new Date().getHours();const n=P==='night'||(P==='auto'&&(h<7||h>=19));document.documentElement.dataset.mode=n?'night':'day';const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=n?'#142231':'#e6f2fb'}
+function applyMode(){const P=S?.themePref||'auto',h=new Date().getHours();const n=P==='night'||(P==='auto'&&(h<7||h>=19));document.documentElement.dataset.mode=n?'night':'day';const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=n?'#142231':'#cfe4f6'}
 function defaultMessages(){return [
  {id:'m1',to:ME,from:'Joanne Pike (care manager)',about:'Your visits',text:'From tomorrow, Margaret Ellis\'s evening visit moves to 18:00 because her daughter now visits at 17:00. Your rota has been updated.',at:'09:12',confirm:true,readAt:null,okAt:null,replies:[]},
  {id:'m2',to:ME,from:'Joanne Pike (care manager)',about:'About you',text:'Your moving and handling refresher is booked for Monday at 10:00 at the office. It takes about 2 hours and is paid.',at:'11:40',confirm:true,readAt:null,okAt:null,replies:[]},
@@ -247,10 +252,11 @@ const mine=()=>S.visits.filter(v=>v.carer===ME).sort((a,b)=>toMin(a.start)-toMin
 
 /* ---------- shared chrome ---------- */
 const brand=`<div class="brand"><img src="icon-192.png" width="22" height="22" alt="" style="border-radius:6px">CareFlow <small>· ${COMPANY}</small></div>`;
-function tabs(list,cur){const five=list===CT;const a=list.map(([h,l,i])=>`<a href="#${h}" ${h===cur?'aria-current="page"':''}><span style="position:relative">${ICON[i]}${h==='msgs'&&unread()?`<i class="badge">${unread()}</i>`:''}</span>${l}</a>`);if(five)a.splice(2,0,'<span></span>');return `<nav class="tabs${five?' five':''}${list===MT?' mgr':''}" aria-label="Main">${a.join('')}</nav>`}
+function tabs(list,cur){const five=list===CT;const a=list.map(([h,l,i])=>`<a href="#${h}" ${h===cur?'aria-current="page"':''}><span style="position:relative">${ICON[i]}${h==='msgs'&&unread()?`<i class="badge">${unread()}</i>`:''}</span>${l}</a>`);return `<nav class="tabs${list===MT?' mgr':''}" aria-label="Main">${a.join('')}</nav>`}
 const CT=[['today','Today','today'],['msgs','Messages','msg'],['boost','Boost','boost'],['more','Me','more']];
 const MT=[['m-alerts','Alerts','alerts'],['m-live','Live','live'],['m-msgs','Messages','msg'],['m-team','Team','team'],['more','Me','more']];
-const sosBtn=`<button class="sos" id="sos" aria-label="SOS. Press and hold for 3 seconds"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="40"/></svg>SOS<small>hold 3s</small></button>`;
+const sosBtn=`<button class="sostop" id="sos" aria-label="SOS. Press and hold for 3 seconds, then it counts down 5 seconds before sending"><span>SOS <small>hold</small></span></button>`;
+const callStrip=()=>`<div class="callstrip"><a class="${officeOpen()?'main':''}" href="tel:${OFFICE.num.replace(/ /g,'')}">📞 Office</a><a class="${officeOpen()?'':'main'}" href="tel:${ONCALL.num.replace(/ /g,'')}">📞 On call</a></div>`;
 
 /* ---------- screens ---------- */
 function welcome(){
@@ -264,7 +270,7 @@ const CALL=()=>`<div class="card callbox"><div class="row spread wrap"><div><b>N
 function today(){
  const vs=mine(),left=vs.filter(v=>v.status!=='done');const next=left[0];
  const h=new Date().getHours();const hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
- return `<div class="bar">${brand}<h1>${hi}, Emma</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · ${left.length} visit${left.length===1?'':'s'} left</p></div><main>
+ return `<div class="bar">${brand}<h1>${hi}, Emma</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · ${left.length} visit${left.length===1?'':'s'} left</p>${callStrip()}</div><main>
  ${unread()?`<button class="card" data-go="msgs" style="width:100%;text-align:left;border-color:var(--plum);background:var(--plum2)"><b>✉ ${unread()} new message${unread()>1?'s':''} from the office</b><div class="small mute">Tap to read</div></button>`:''}
  ${S.autoDrive?`<p class="small mute" style="margin:0 0 10px">🚗 Driving lock is automatic${geoState==='on'?': on and watching your speed':geoState==='denied'?', but location is blocked here. Use the button below.':''}.</p>`:`<button class="card" data-go="more" style="width:100%;text-align:left"><b>🚗 Turn on automatic driving lock</b><div class="small mute">The app locks itself when you drive. Tap to set up in Me.</div></button>`}
  ${installEvt&&!isInstalled()?installCard():''}
@@ -272,7 +278,6 @@ function today(){
  ${vs.map(v=>{const c=cl(v.client);return `<button class="visit ${v===next?'next':''}" style="--c:${TYPES[c.type][1]}" data-go="visit-${v.id}"><div class="row spread"><span class="t">${v.start}</span>${pill(v)}</div><b style="font-size:18px">${esc(c.name)}</b><div class="small mute">${esc(c.addr.split(',').slice(-2).join(',').trim())} · until ${v.end}</div>${c.risks[0]?`<div class="small" style="margin-top:4px;color:var(--red)">⚠ ${esc(c.risks[0])}</div>`:''}${(()=>{const d=dueMeds(c,v).filter(([m])=>!m.prn);return d.length?`<div class="small" style="margin-top:4px">💊 ${d.map(([m])=>esc(m.n+' '+m.d+' · '+m.q+' · '+slotOf(v.start).toLowerCase())).join('<br>💊 ')}</div>`:''})()}</button>`}).join('')}
  ${left.length?'':'<div class="card"><b>All done for today. Well done!</b><p class="small" style="margin:4px 0 0">Want to try again? Start a fresh demo day below.</p></div>'}
  <button class="btn ${left.length?'ghost':''}" id="fresh" style="margin-top:6px">Start a fresh demo day</button>
- ${CALL()}
  <p class="small mute" style="text-align:center">Sample visits are set around the time you open the app, so there is always one you can start.</p></main>${tabs(CT,'today')}${sosBtn}`;
 }
 function visit(id){
@@ -327,7 +332,7 @@ function emergency(id){
 }
 function boost(){
  const d=Math.floor(Date.now()/864e5);const i=(d+S.boostExtra)%BOOST.length;const [k,q,a]=BOOST[i];const shown=S.boostShown[i];
- return `<div class="bar">${brand}<h1>Daily boost</h1><p>One small thing for today. Take it or leave it.</p></div><main>
+ return `<div class="bar">${brand}<h1>Daily boost</h1><p>One small thing for today. Take it or leave it.</p>${callStrip()}</div><main>
  <div class="boost"><span class="pill" style="background:var(--card);color:var(--plum)">${k}</span><p class="q">${esc(q)}</p>${a?(shown?`<p style="font-size:18px;margin:0">✅ ${esc(a)}</p>`:`<button class="btn" id="reveal">Show the answer</button>`):''}</div>
  <div class="row" style="margin-top:12px">${S.boostExtra<2?`<button class="btn ghost" id="another">Another one</button>`:'<p class="mute small">That\'s plenty for today. See you tomorrow.</p>'}</div>
  <div class="card" style="margin-top:14px"><h3>How are you today?</h3><div class="seg">${['Great','Fine','Tired','Struggling'].map(o=>`<button data-feel="${o}">${o}</button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">Only you see this, unless you choose to talk to someone.</p></div>
@@ -346,7 +351,7 @@ function corner(){
 function more(){
  let used=0;try{used=(localStorage.getItem('careflow_trial_v1')||'').length}catch(e){}
  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
- return `<div class="bar">${brand}<h1>Me</h1><p>${S.role==='manager'?'On-call manager':'Emma Hughes · Senior carer'}</p></div><main>
+ return `<div class="bar">${brand}<h1>Me</h1><p>${S.role==='manager'?'On-call manager':'Emma Hughes · Senior carer'}</p>${S.role==='carer'?callStrip():''}</div><main>
  ${installCard()}
  ${S.role==='carer'?'<button class="btn ghost" data-go="corner" style="margin-bottom:12px">📓 My corner: private journal</button>':''}
  ${S.role==='carer'?CALL():''}
@@ -397,7 +402,7 @@ const unread=()=>S.role==='carer'?myMsgs().filter(m=>!m.readAt).length:0;
 function receipt(m){return `<div class="receipt">Delivered ${esc(m.at)}${m.readAt?` · <b>Read ${esc(m.readAt)}</b>`:''}${m.okAt?` · <b>Understood ${esc(m.okAt)}</b>`:''}${m.confirm&&!m.okAt?' · Waiting for confirmation':''}</div>`}
 function msgs(){
  const l=myMsgs().slice().reverse();
- return `<div class="bar">${brand}<h1>Messages</h1><p>From your office. Private to ${COMPANY}.</p></div><main>
+ return `<div class="bar">${brand}<h1>Messages</h1><p>From your office. Private to ${COMPANY}.</p>${callStrip()}</div><main>
  ${l.map(m=>`<button class="msg ${m.readAt?'':'new'}" data-go="msg-${m.id}"><div class="row spread"><b>${esc(m.about)}</b><span class="small mute">${esc(m.at)}</span></div><div class="small mute">${esc(m.from)}</div><div style="margin-top:4px">${esc(m.text.length>90?m.text.slice(0,90)+'…':m.text)}</div>${m.confirm&&!m.okAt?'<span class="pill p-warn" style="margin-top:6px">Please confirm</span>':''}${m.okAt?'<span class="pill p-done" style="margin-top:6px">Understood</span>':''}</button>`).join('')||'<p class="mute">No messages.</p>'}
  </main>${tabs(CT,'msgs')}${sosBtn}`;
 }
@@ -491,7 +496,7 @@ function shrink(file){return new Promise((ok,no)=>{const img=new Image();const u
 /* ---------- SOS hold ---------- */
 function bindSos(){
  const b=$('#sos');if(!b)return;let t=null;
- const start=e=>{e.preventDefault();b.classList.add('hold');buzz(30);t=setTimeout(()=>{t=null;b.classList.remove('hold');fireSos()},3000)};
+ const start=e=>{e.preventDefault();b.classList.add('hold');buzz(30);t=setTimeout(()=>{t=null;b.classList.remove('hold');armSos()},3000)};
  const stop=()=>{if(t){clearTimeout(t);t=null;b.classList.remove('hold');toast('Keep holding for 3 seconds to send SOS')}};
  b.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
  b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -502,6 +507,12 @@ function fireSos(){
  S.alerts.push({id:'a'+Date.now(),day:S.day,kind:'sos',title:'SOS from Emma Hughes',who:'Emma Hughes',text:cur?'At '+cl(cur.client).name+', '+cl(cur.client).addr:'Location shared from phone (trial).',at:clock(),queued:!navigator.onLine,ok:false});
  save();go('sos');
 }
+let sosArm=null;
+function armSos(){if(sosArm)return;let n=5;buzz([200,100,200]);const d=document.createElement('div');d.className='armed';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','SOS countdown');
+ d.innerHTML=`<b style="font-size:22px">Sending SOS to the office and on-call</b><div class="n" id="sosn">5</div><p>Tap Cancel if this was a mistake.</p><button class="btn" id="soscancel" style="background:#fff;color:#a01818;font-size:20px;height:64px">Cancel</button><button class="btn ghost" id="sosnow" style="color:#fff;border-color:#fff">Send now</button>`;document.body.appendChild(d);
+ const end=()=>{clearInterval(sosArm);sosArm=null;d.remove()};
+ sosArm=setInterval(()=>{n--;const e=$('#sosn');if(e)e.textContent=n;buzz(60);if(n<=0){end();fireSos()}},1000);
+ $('#soscancel').onclick=()=>{end();toast('SOS cancelled. Nothing was sent.')};$('#sosnow').onclick=()=>{end();fireSos()}}
 
 /* ---------- sheets: report a task, client request ---------- */
 function sheet(html,onSend){
