@@ -264,7 +264,7 @@ function visit(id){
  <button class="btn ghost" id="creq" style="margin-bottom:12px">💬 ${esc(first)} wants to cancel or change a visit</button>
  ${S.requests.filter(r=>r.client===c.id).map(r=>`<div class="rstat">${esc(r.type)}${r.urgent?' · <span class="pill p-late">Urgent</span>':''}: “${esc(r.text)}”<br><b>${r.status==='Sent'?'Sent privately to the office at '+esc(r.at)+'. Waiting for a reply.':esc(r.reply)}</b></div>`).join('')}
  ${!inV&&!done?`<button class="btn" id="checkin">Check in at ${clock()}</button><p class="small mute">The full app confirms you're at the right address. In this trial it just records the time.</p>`:''}
- ${!done?`<button class="btn ghost" id="nocomp" style="margin-bottom:12px;border-color:var(--warn);color:var(--warn)">⚠ Can't complete this visit</button>`:''}
+ ${inV?`<button class="btn ghost" id="nocomp" style="margin-bottom:12px;border-color:var(--warn);color:var(--warn)">⚠ Can't complete this visit</button>`:''}
  ${v.outcome?`<div class="card" style="border-left:5px solid var(--warn)"><h3>Visit not completed</h3><p style="margin:0 0 6px"><b>${esc(v.outcome)}</b>${v.outNote?': '+esc(v.outNote):''}</p><p class="small" style="margin:0 0 6px">Recorded at ${esc(v.outAt)}. The office was told straight away${OUT_URGENT.includes(v.outcome)||dueMeds(c,v).some(([m])=>!m.prn)?' and marked it urgent':''}.</p>
  <div class="small"><b>Every task:</b> ${esc(v.outcome)}</div>${dueMeds(c,v).filter(([m])=>!m.prn).map(([m])=>`<div class="small"><b>${esc(m.n)} ${esc(m.d)}:</b> not given, ${esc(v.outcome.toLowerCase())}</div>`).join('')}</div>`:''}
  ${(inV||done)&&!v.outcome?`
