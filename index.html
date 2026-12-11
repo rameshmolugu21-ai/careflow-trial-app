@@ -114,7 +114,9 @@ label.f{display:block;font-weight:700;margin:0 0 6px}
 .tnbox{padding:4px 0 10px}.more:disabled{opacity:.3}
 .more{border:0;background:none;font-size:22px;color:var(--mute);min-width:44px;min-height:44px;border-radius:10px}
 .rstat{font-size:14px;background:var(--warn2);color:var(--ink);border-radius:10px;padding:8px 10px;margin:6px 0 12px}
-.block{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--plum2);border-left:5px solid var(--warn);font-size:15px}.block .from{margin-top:6px;font-size:17px}.intake{margin:0 0 8px 40px}.ie{padding:4px 0;font-size:15px}.fbar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--plum)}.seg.wrap{flex-wrap:wrap}.mic.on{background:var(--red);color:#fff;border-color:var(--red)}.mic .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:4px;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.3}}.daysum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.daysum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}.daysum b{display:block;font-size:18px}.daysum span{font-size:12px;color:var(--mute);font-weight:600}.flash{animation:flash 1.6s}@keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--warn)}100%{box-shadow:none}}.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cd{border:0;background:none;color:var(--ink);height:38px;border-radius:10px;font-weight:600;font-size:15px}.cd:disabled{opacity:.3}.cd.in{background:var(--plum2)}.cd.end{background:var(--plum);color:#fff}.cal .lnk{font-size:24px;padding:0 10px;text-decoration:none}.med{padding:10px 0;border-bottom:1px solid var(--line)}.med:last-child{border-bottom:0}.mline{font-size:16px}.mline .when{font-weight:700;color:var(--coral)}.prn{color:var(--warn);font-weight:600;margin-top:2px}
+.block{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--plum2);border-left:5px solid var(--warn);font-size:15px}.block .from{margin-top:6px;font-size:17px}.intake{margin:0 0 8px 40px}.ie{padding:4px 0;font-size:15px}.fbar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--plum)}.seg.wrap{flex-wrap:wrap}.mic.on{background:var(--red);color:#fff;border-color:var(--red)}.mic .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:4px;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.3}}.daysum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.daysum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}.daysum b{display:block;font-size:18px}.daysum span{font-size:12px;color:var(--mute);font-weight:600}.flash{animation:flash 1.6s}@keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--warn)}100%{box-shadow:none}}.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cd{border:0;background:none;color:var(--ink);height:38px;border-radius:10px;font-weight:600;font-size:15px}.cd:disabled{opacity:.3}.cd.in{background:var(--plum2)}.cd.end{background:var(--plum);color:#fff}.cal .lnk{font-size:24px;padding:0 10px;text-decoration:none}.bp{background:var(--card);color:var(--plum)}.wins{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.wins div{background:var(--card);border-radius:12px;padding:8px 10px}.wins b{display:block;font-size:20px;color:var(--plum)}.wins span{font-size:13px;color:var(--mute)}
+.garden{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.breath{width:140px;height:140px;margin:6px auto 14px;border-radius:50%;background:radial-gradient(circle,var(--plum2),var(--plum));display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:800;transform:scale(.7)}.breath.go{animation:breathe 8s ease-in-out infinite}@keyframes breathe{0%,100%{transform:scale(.7)}50%{transform:scale(1)}}
+.nudge{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--plum);background:var(--plum2)}.med{padding:10px 0;border-bottom:1px solid var(--line)}.med:last-child{border-bottom:0}.mline{font-size:16px}.mline .when{font-weight:700;color:var(--coral)}.prn{color:var(--warn);font-weight:600;margin-top:2px}
 .sheet{position:fixed;inset:0;z-index:25;background:rgba(20,10,30,.5);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(var(--sb) + 18px);max-height:90vh;overflow-y:auto}
 .splash{position:fixed;inset:0;background:var(--head);display:flex;align-items:center;justify-content:center;z-index:40;transition:opacity .25s}
@@ -186,7 +188,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='34';
+const APP_VERSION='35';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -229,7 +231,7 @@ function seed(old){
  if(ct==='home'){const m=visits.find(x=>x.id==='v1');if(m)m.intake=[{k:'drink',task:3,what:'Tea',amt:'All',off:200,ml:200,note:'',at:fmt(b-120)},{k:'food',task:1,what:'Porridge',amt:'All',note:'',at:fmt(b-125)}]}
  if(ct==='home'){const d=visits.find(x=>x.id==='v2'),j=CLIENTS.find(c=>c.id==='s3').meds.findIndex(m=>m.prn&&m.n==='Paracetamol');if(d&&j>=0){d.meds[j]='Given';(d.medAt=d.medAt||{})[j]=fmt(b-80);(d.medNotes={})[j]='2 tablets for knee pain'}}
  {const w=visits.find(x=>x.id==='w1'),j=CLIENTS.find(c=>c.id==='s4').meds.findIndex(m=>m.n==='Paracetamol');if(w&&j>=0){w.meds[j]='Given';(w.medAt=w.medAt||{})[j]=fmt(b-115)}}
- return {v:1,ctype:ct,breaks:[],handover:'',chat:old?.chat||[],feedback:old?.feedback||[],tsR:old?.tsR,seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
+ return {v:1,ctype:ct,breaks:[],handover:'',chat:old?.chat||[],feedback:old?.feedback||[],bst:old?.bst?{...old.bst,n:0}:undefined,tsR:old?.tsR,seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
 }
 let S;try{S=JSON.parse(localStorage.getItem('careflow_trial_v1'))}catch(e){}
 const stale=x=>x.day!==dayKey()||!x.seededAt||Date.now()-x.seededAt>3*36e5||!x.visits.some(v=>v.carer===ME&&v.status!=='done');
@@ -263,7 +265,7 @@ const mine=()=>S.visits.filter(v=>v.carer===ME).sort((a,b)=>toMin(a.start)-toMin
 
 /* ---------- shared chrome ---------- */
 const brand=`<div class="brand"><img src="icon-192.png" width="22" height="22" alt="" style="border-radius:6px">CareFlow <small>· ${COMPANY}</small></div>`;
-function tabs(list,cur){const five=list===CT;const a=list.map(([h,l,i])=>`<a href="#${h}" ${h===cur?'aria-current="page"':''}><span style="position:relative">${ICON[i]}${h==='msgs'&&unread()?`<i class="badge">${unread()}</i>`:''}</span>${l}</a>`);return `<nav class="tabs${list===MT?' mgr':''}" aria-label="Main">${a.join('')}</nav>`}
+function tabs(list,cur){const five=list===CT;const a=list.map(([h,l,i])=>`<a href="#${h}" ${h===cur?'aria-current="page"':''}><span style="position:relative">${ICON[i]}${h==='msgs'&&unread()?`<i class="badge">${unread()}</i>`:''}${h==='boost'&&!(S.bst&&S.bst.garden&&S.bst.garden[dayKey()])?'<i class="badge" style="min-width:10px;height:10px;padding:0"></i>':''}</span>${l}</a>`);return `<nav class="tabs${list===MT?' mgr':''}" aria-label="Main">${a.join('')}</nav>`}
 const CT=[['today','Today','today'],['msgs','Messages','msg'],['boost','Boost','boost'],['more','Me','more']];
 const MT=[['m-alerts','Alerts','alerts'],['m-live','Live','live'],['m-msgs','Messages','msg'],['m-team','Team','team'],['more','Me','more']];
 const FEEL_TIPS={
@@ -337,6 +339,7 @@ function today(){
  const vs=mine(),left=vs.filter(v=>v.status!=='done');const next=left[0];
  const h=new Date().getHours();const hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  return `<div class="bar">${brand}<h1>${hi}, Emma</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · ${left.length} ${left.length===1?ctI().unit:ctI().units} left</p>${callStrip()}</div><main>
+ ${bst().nudge?`<button class="card nudge" data-go="boost" id="nudge"><span style="font-size:28px">🌟</span><span><b>Lovely work with ${esc(bst().nudge)}!</b><br><span class="small">Your boost has something for you. Tap to see.</span></span></button>`:''}
  ${unread()?`<button class="card" data-go="msgs" style="width:100%;text-align:left;border-color:var(--plum);background:var(--plum2)"><b>✉ ${unread()} new message${unread()>1?'s':''} from the office</b><div class="small mute">Tap to read</div></button>`:''}
  ${S.ctype==='ch'||S.ctype==='live'?'':S.autoDrive?`<p class="small mute" style="margin:0 0 10px">🚗 Driving lock is automatic${geoState==='on'?': on and watching your speed':geoState==='denied'?', but location is blocked here. Use the button below.':''}.</p>`:`<button class="card" data-go="more" style="width:100%;text-align:left"><b>🚗 Turn on automatic driving lock</b><div class="small mute">The app locks itself when you drive. Tap to set up in Me.</div></button>`}
  ${installEvt&&!isInstalled()?installCard():''}
@@ -403,12 +406,49 @@ function emergency(id){
  <button class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.6);margin-top:14px" data-go="visit-${v?.id}">Close emergency card</button>
  <p class="small" style="opacity:.85">Sample person. Made-up details, NHS test number format.</p></div>`;
 }
-function boost(){
- const d=Math.floor(Date.now()/864e5);const i=(d+S.boostExtra)%BOOST.length;const [k,q,a]=BOOST[i];const shown=S.boostShown[i];
- return `<div class="bar">${brand}<h1>Daily boost</h1><p>One small thing for today. Take it or leave it.</p></div><main>
- <div class="boost"><span class="pill" style="background:var(--card);color:var(--plum)">${k}</span><p class="q">${esc(q)}</p>${a?(shown?`<p style="font-size:18px;margin:0">✅ ${esc(a)}</p>`:`<button class="btn" id="reveal">Show the answer</button>`):''}</div>
- <div class="row" style="margin-top:12px">${S.boostExtra<2?`<button class="btn ghost" id="another">Another one</button>`:'<p class="mute small">That\'s plenty for today. See you tomorrow.</p>'}</div>
- <div class="card" style="margin-top:14px"><h3>How are you today?</h3><div class="seg">${['Great','Fine','Tired','Struggling'].map(o=>`<button data-feel="${o}" aria-pressed="${feelNow()?.val===o}">${o}</button>`).join('')}</div>${feelNow()?feelBox(feelNow()):''}<p class="small mute" style="margin:8px 0 0">Only you see this, unless you choose to talk to someone.</p></div>
+/* ---------- Daily boost: personal, interactive, kind ---------- */
+const QUIZ=[
+ {q:'Which drink helps most to prevent falls in older people?',o:['Coffee','Water','Fizzy pop'],a:1,x:'Water. Even mild dehydration causes dizziness and confusion.'},
+ {q:'What do the letters FAST stand for when spotting a stroke?',o:['Face, Arms, Speech, Time','Fever, Ache, Sleep, Tired','Fall, Arm, Sight, Talk'],a:0,x:'Face, Arms, Speech, Time to call 999.'},
+ {q:'How often should someone at risk of pressure sores usually be repositioned?',o:['Once a day','Every 2 to 4 hours','Only at night'],a:1,x:'Usually every 2 to 4 hours, as their care plan says.'},
+ {q:'Which sense is often the last to fade?',o:['Sight','Taste','Hearing'],a:2,x:'Hearing. Keep talking kindly, always.'},
+ {q:'Roughly how much should most adults drink a day?',o:['Half a litre','1.5 to 2 litres','4 litres'],a:1,x:'About 6 to 8 glasses, unless a doctor says otherwise.'}];
+const FACTS=['Music from someone\'s teenage years can bring back memories even in late-stage dementia.','A 10 minute walk outside can lift your mood for up to two hours.','Smiling, even when you don\'t feel like it, can lower your heart rate when you\'re stressed.','Holding a warm cup of tea can make people feel friendlier towards others.'];
+const THANKS=[['Sarah, Margaret\'s daughter','Mum smiles every time she says your name. Thank you for the radio and the chats.'],['Joanne Pike, care manager','Thank you for staying calm with Arthur last week. You made a hard day easier for him.'],['Peter Walsh','You always make me laugh, even on the bad days. Cheers, pal.'],['Linda, Peter\'s wife','I can sleep properly now knowing you\'re coming in the morning.']];
+const KIND=['You are someone\'s safe pair of hands today.','Small things done with care are never small.','You might be the only person someone talks to today. That matters.','Rest is part of the job too. Look after you.'];
+const GOALS=['Drink 6 glasses of water','Take my breaks properly','A short walk after my shift','Learn one new thing','Text someone I love'];
+const MOMENTS=['quiz','thanks','breathe','fact','stretch','kind'];
+const bst=()=>{if(!S.bst){const g={},d=new Date();for(let i=1;i<d.getDate();i++)if((i*7)%5<3){const x=new Date(d.getFullYear(),d.getMonth(),i);g[x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(i)]=1+(i%3)}S.bst={garden:g,jar:[],goalDone:{},helped:{},n:0}}return S.bst};
+function littleWins(){const fin=mine().filter(v=>v.status==='done'&&!v.outcome);const people=new Set(fin.map(v=>v.client)).size;
+ const meds=fin.reduce((a,v)=>a+Object.values(v.meds||{}).filter(x=>x==='Given').length,0);const ml=fin.flatMap(v=>v.intake||[]).filter(e=>e.k==='drink'&&!e.struck).reduce((a,e)=>a+e.ml,0);
+ const notes=fin.filter(v=>(v.note||'').trim()).length;return {people,meds,ml,notes,left:mine().filter(v=>v.status!=='done').length}}
+function seasonal(){const d=new Date(),m=d.getMonth();if(m===11){const n=25-d.getDate();return n>0?`🎄 ${n} sleep${n>1?'s':''} until Christmas. Wrap up warm between visits.`:'🎄 Merry Christmas. Thank you for caring today.'}
+ return ['❄️ Cold out: a flask of something warm in the car helps.','🌱 Spring is coming. Open a window for fresh air when you can.','🌸 Lighter evenings: a short walk after work is lovely.','☀️ Warm days: keep your water bottle full.','☀️ Summer: check clients have a cool drink in reach.','☀️ Hot spell: watch for dizziness in clients and in you.','🌤 Long days: sunscreen on your walk between visits.','🍂 Autumn: leaves can be slippery on paths.','🍂 Darker evenings: keep a torch in the car.','🎃 Darker nights: check your phone is charged before late visits.','🍂 Clocks change soon: be gentle with your sleep.','❄️ Frosty mornings: allow extra time to drive.'][m]}
+function gardenRow(){const B=bst(),d=new Date();const days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();let h='';const pre=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-';
+ for(let i=1;i<=days;i++){const k=pre+pad(i),g=B.garden[k];h+=`<span title="${i}" style="font-size:${g?18:12}px;opacity:${i>d.getDate()?.25:1}">${g?(g>2?'🌻':g>1?'🌷':'🌱'):'·'}</span>`}
+ const count=Object.keys(B.garden).filter(k=>k.startsWith(pre)).length;return {h,count}}
+function boostMoment(){const B=bst();const k=MOMENTS[(Math.floor(Date.now()/864e5)+B.n)%MOMENTS.length];const day=Math.floor(Date.now()/864e5)+B.n;
+ if(k==='quiz'){const q=QUIZ[day%QUIZ.length];const ans=B.quiz?.[day];return `<span class="pill bp">Guess it</span><p class="q">${esc(q.q)}</p><div class="seg" style="flex-direction:column;align-items:stretch">${q.o.map((o,i)=>`<button data-qa="${i}" ${ans!=null?'disabled':''} style="text-align:left;${ans!=null&&i===q.a?'background:#cfeccf;color:#14532d;border-color:#1f9d74':''}${ans!=null&&i===ans&&i!==q.a?'background:#fde2e2;color:#7f1d1d':''}">${ans!=null&&i===q.a?'✓ ':''}${esc(o)}</button>`).join('')}</div>${ans!=null?`<p style="margin:10px 0 0;font-size:17px">${ans===q.a?'🎉 Spot on! ':'Good try! '}${esc(q.x)}</p>`:''}`}
+ if(k==='thanks'){const [who,t]=THANKS[day%THANKS.length];const saved=B.jar.some(x=>x.t===t);return `<span class="pill bp">A thank you for you</span><p class="q" style="font-style:italic">“${esc(t)}”</p><p class="small" style="margin:0 0 10px">From ${esc(who)}</p><button class="btn ghost" id="jarsave" ${saved?'disabled':''}>${saved?'💛 In your kind words jar':'💛 Keep it in my kind words jar'}</button>`}
+ if(k==='breathe')return `<span class="pill bp">One minute for you</span><p class="q">Breathe with the circle. In as it grows, out as it shrinks.</p><div class="breath" id="breath"><span id="bcount">60</span></div><button class="btn" id="bstart">${breathT?'Stop':'Start one minute'}</button>`;
+ if(k==='stretch')return `<span class="pill bp">Quick stretch</span><p class="q">Three moves for your back and shoulders.</p><ol style="margin:0 0 10px;padding-left:20px;font-size:17px"><li>Roll your shoulders back 5 times.</li><li>Hands on hips, lean gently back, hold for 5 breaths.</li><li>Clasp hands, push your arms forward, round your back.</li></ol><button class="btn ghost" id="stretched">${B.stretched===dayKey()?'✓ Done. Your back says thank you':'I did it'}</button>`;
+ if(k==='fact')return `<span class="pill bp">Did you know?</span><p class="q">${esc(FACTS[day%FACTS.length])}</p>`;
+ return `<span class="pill bp">Kind words</span><p class="q">${esc(KIND[day%KIND.length])}</p><p class="small" style="margin:0">Read it twice. It's true.</p>`}
+let breathT=null;
+function stopBreath(){if(breathT){clearInterval(breathT);breathT=null}}
+function boost(){const B=bst();const k=dayKey();if(!B.garden[k]){B.garden[k]=1;save()}
+ const w=littleWins();const h=new Date().getHours();const hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';const g=gardenRow();
+ const cheer=w.left===0?'All done for today. You did brilliantly.':w.left===1?'Just 1 visit to go. You\'re nearly there.':w.left<=3?`${w.left} visits to go. You're nearly there.`:`${w.left} visits to go. One at a time.`;
+ return `<div class="bar">${brand}<h1>${hi}, Emma ${h<18?'☀️':'🌙'}</h1><p>A little lift, just for you</p></div><main>
+ <div class="card" style="background:linear-gradient(135deg,var(--plum2),var(--card))"><b style="font-size:18px">${esc(cheer)}</b>
+ <div class="wins">${w.people?`<div><b>${w.people}</b><span>${w.people===1?'person':'people'} helped</span></div>`:''}${w.meds?`<div><b>${w.meds}</b><span>medicines given safely</span></div>`:''}${w.ml?`<div><b>${w.ml} ml</b><span>drinks encouraged</span></div>`:''}${w.notes?`<div><b>${w.notes}</b><span>notes written</span></div>`:''}</div>
+ ${!w.people?'<p class="small mute" style="margin:6px 0 0">Your little wins from today will appear here.</p>':''}</div>
+ <div class="boost">${boostMoment()}</div>
+ <button class="btn ghost" id="another" style="margin-top:10px" ${B.n<5?'':'disabled'}>${B.n<5?'✨ Something else':'That\'s plenty for today. See you tomorrow'}</button>
+ <div class="card" style="margin-top:14px"><h3>My kind garden</h3><p class="small mute" style="margin:0 0 6px">A flower grows each day you pop in. Missed days are rest days, nothing is lost.</p><div class="garden">${g.h}</div><p class="small" style="margin:6px 0 0">🌱 ${g.count} flower${g.count===1?'':'s'} this month${B.jar.length?` · 💛 ${B.jar.length} kind word${B.jar.length>1?'s':''} saved`:''}</p></div>
+ <div class="card"><h3>My goal this week</h3>${B.goal?`<div class="row spread"><b>${esc(B.goal)}</b><button class="btn ${B.goalDone[k]?'':'ghost'} sm" id="goaltick" style="width:auto">${B.goalDone[k]?'✓ Done today':'Done today?'}</button></div><p class="small mute" style="margin:6px 0 0">${Object.keys(B.goalDone).length} day${Object.keys(B.goalDone).length===1?'':'s'} so far. <button class="lnk" id="goalchange">Change goal</button></p>`:`<p class="small mute" style="margin:0 0 6px">Pick one small thing just for you.</p><div class="seg wrap">${GOALS.map(x=>`<button data-goal="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}</div>
+ <div class="card"><h3>How are you today?</h3><div class="seg">${['Great','Fine','Tired','Struggling'].map(o=>`<button data-feel="${o}" aria-pressed="${feelNow()?.val===o}">${o}</button>`).join('')}</div>${feelNow()?feelBox(feelNow())+(feelNow().helped==null?`<div class="row" style="gap:8px;margin-top:8px"><span class="small">Did that help?</span><button class="btn ghost sm" data-helped="1" style="width:auto">Yes</button><button class="btn ghost sm" data-helped="0" style="width:auto">Not really</button></div>`:`<p class="small mute" style="margin:6px 0 0">Thanks, we'll remember what works for you.</p>`):(B.lastHelp?`<p class="small mute" style="margin:8px 0 0">Last time you felt ${esc(B.lastHelp.val.toLowerCase())}, this helped: “${esc(B.lastHelp.tip)}”</p>`:'')}<p class="small mute" style="margin:8px 0 0">Only you see this, unless you choose to talk to someone.</p></div>
+ <p class="small" style="text-align:center;margin:6px 0 0">${seasonal()}</p>
  </main>${tabs(CT,'boost')}${sosBtn}`;
 }
 function corner(){
@@ -760,6 +800,7 @@ function render(){
  else if(h==='msgs')html=msgs();else if(h.startsWith('msg-'))html=msg(h.slice(4));else if(h==='m-msgs')html=mMsgs();
  else if(h==='m-live')html=mLive();else if(h==='m-team')html=mTeam();else if(h==='m-alerts')html=mAlerts();
  else html=S.role==='manager'?mAlerts():today();
+ if(h!=='boost')stopBreath();else if(S.bst&&S.bst.nudge){S.bst.nudge=null;save()}
  $('#app').innerHTML=html;bind(h);
 }
 let route=location.hash.slice(1)||'';
@@ -835,13 +876,20 @@ function bind(h){
   row.addEventListener('contextmenu',e=>e.preventDefault())});
  $('#creq')&&($('#creq').onclick=()=>{keepNote();openRequest(v,c)});
  $('#nocomp')&&($('#nocomp').onclick=()=>{keepNote();openOutcome(v,c)});
- $('#checkout')&&($('#checkout').onclick=()=>{keepNote();if(missingOf(v,c).length){refreshGate(v,c);$('#gate').scrollIntoView({behavior:'smooth',block:'center'});toast('Please record everything first');return}lockDrafts(v);v.status='done';v.outAt=clock();save();buzz(40);toast('Visit complete. Notes sent to the office.');go('today')});
+ $('#checkout')&&($('#checkout').onclick=()=>{bst().nudge=cl(v.client).name.split(' ')[0];keepNote();if(missingOf(v,c).length){refreshGate(v,c);$('#gate').scrollIntoView({behavior:'smooth',block:'center'});toast('Please record everything first');return}lockDrafts(v);v.status='done';v.outAt=clock();save();buzz(40);toast('Visit complete. Notes sent to the office.');go('today')});
 }
 /* boost and corner bindings run after render via delegation */
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
- if(t.id==='reveal'){const d=Math.floor(Date.now()/864e5);S.boostShown[(d+S.boostExtra)%BOOST.length]=1;save();render()}
- if(t.id==='another'){S.boostExtra++;save();render()}
+  if(t.id==='another'){const B=bst();if(B.n<5){B.n++;stopBreath();save();render()}}
+ if(t.dataset.qa!=null){const B=bst();const day=Math.floor(Date.now()/864e5)+B.n;(B.quiz=B.quiz||{})[day]=+t.dataset.qa;B.garden[dayKey()]=Math.max(B.garden[dayKey()]||1,2);save();buzz(30);render()}
+ if(t.id==='jarsave'){const B=bst();const day=Math.floor(Date.now()/864e5)+B.n;const [who,tx]=THANKS[day%THANKS.length];B.jar.push({who,t:tx});B.garden[dayKey()]=3;save();toast('Saved to your kind words jar 💛');render()}
+ if(t.id==='stretched'){const B=bst();B.stretched=dayKey();B.garden[dayKey()]=3;save();render()}
+ if(t.id==='bstart'){if(breathT){stopBreath();render()}else{let n=60;const c=$('#breath');c.classList.add('go');t.textContent='Stop';breathT=setInterval(()=>{n--;const e=$('#bcount');if(e)e.textContent=n;if(n<=0){stopBreath();const B=bst();B.garden[dayKey()]=3;save();toast('Well done. One calm minute 🌿');render()}},1000)}}
+ if(t.dataset.goal){bst().goal=t.dataset.goal;save();render()}
+ if(t.id==='goaltick'){const B=bst();if(B.goalDone[dayKey()])delete B.goalDone[dayKey()];else{B.goalDone[dayKey()]=1;toast('Lovely. Proud of you 🌟')}save();render()}
+ if(t.id==='goalchange'){bst().goal=null;save();render()}
+ if(t.dataset.helped!=null){const f=feelNow();if(f){f.helped=+t.dataset.helped;if(f.helped)bst().lastHelp={val:f.val,tip:FEEL_TIPS[f.val][f.n%FEEL_TIPS[f.val].length]};save();render()}}
  if(t.dataset.feel){S.feelN=(S.feelN||0)+1;S.feel={day:S.day,val:t.dataset.feel,n:S.feelN};save();render()}
  if(t.id==='jmic')dictate(t,$('#jtext'));
  if(t.id==='jsave'){const x=$('#jtext').value.trim();if(!x){toast('Write something first');return}const con=$('#jconcern').checked;
