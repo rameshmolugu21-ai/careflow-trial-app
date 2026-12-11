@@ -180,7 +180,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='23';
+const APP_VERSION='24';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -214,7 +214,7 @@ function seed(old){
   V('v1','s1',ME,b-150,45,'done','Margaret ate all her porridge and told me about her school cook days. Radio on when I left.'),
   V('v2','s3',ME,b-90,45,'done','Heel looks the same as yesterday, no new redness. Doris was cheerful.'),
   V('v3','s2',ME,b-10,30,'sch'),V('v4','s4',ME,b+30,45,'sch'),V('v5','s1',ME,b+85,30,'sch'),V('v6','s3',ME,b+130,30,'sch'),
-  V('w1','s4','c2',b-120,30,'done'),V('w2','s6','c5',b-120,300,'in'),V('w3','s9','c7',b-20,45,'in'),V('w4','s2','c3',b+120,30,'sch')
+  V('w1','s4','c2',b-120,30,'done','Peter did his exercises and walked to the gate with his frame. Paracetamol given for shoulder pain.'),V('w2','s6','c5',b-120,300,'in'),V('w3','s9','c7',b-20,45,'in'),V('w4','s2','c3',b+120,30,'sch')
  ];
  {const m=visits.find(x=>x.id==='v1');if(m)m.intake=[{k:'drink',task:3,what:'Tea',amt:'All',off:200,ml:200,note:'',at:fmt(b-120)},{k:'food',task:1,what:'Porridge',amt:'All',note:'',at:fmt(b-125)}]}
  {const d=visits.find(x=>x.id==='v2'),j=CLIENTS.find(c=>c.id==='s3').meds.findIndex(m=>m.prn&&m.n==='Paracetamol');if(d&&j>=0){d.meds[j]='Given';(d.medAt=d.medAt||{})[j]=fmt(b-80);(d.medNotes={})[j]='2 tablets for knee pain'}}
@@ -308,6 +308,7 @@ function today(){
  ${S.autoDrive?`<p class="small mute" style="margin:0 0 10px">🚗 Driving lock is automatic${geoState==='on'?': on and watching your speed':geoState==='denied'?', but location is blocked here. Use the button below.':''}.</p>`:`<button class="card" data-go="more" style="width:100%;text-align:left"><b>🚗 Turn on automatic driving lock</b><div class="small mute">The app locks itself when you drive. Tap to set up in Me.</div></button>`}
  ${installEvt&&!isInstalled()?installCard():''}
  <button class="btn ghost sm" id="drive" style="margin-bottom:12px;width:100%">Lock now: I'm about to drive</button>
+ ${next?`<button class="btn sm" data-brief="${next.id}" style="margin-bottom:12px;width:100%">▶ Catch up on ${esc(cl(next.client).name.split(' ')[0])} before you arrive (${next.start})</button>`:''}
  ${vs.map(v=>{const c=cl(v.client);return `<button class="visit ${v===next?'next':''}" style="--c:${TYPES[c.type][1]}" data-go="visit-${v.id}"><div class="row spread"><span class="t">${v.start}</span>${pill(v)}</div><b style="font-size:18px">${esc(c.name)}</b><div class="small mute">${esc(c.addr.split(',').slice(-2).join(',').trim())} · until ${v.end}</div>${c.risks[0]?`<div class="small" style="margin-top:4px;color:var(--red)">⚠ ${esc(c.risks[0])}</div>`:''}${(()=>{const d=dueMeds(c,v).filter(([m])=>!m.prn);return d.length?`<div class="small" style="margin-top:4px">💊 ${d.map(([m])=>esc(m.n+' '+m.d+' · '+m.q+' · '+slotOf(v.start).toLowerCase())).join('<br>💊 ')}</div>`:''})()}</button>`}).join('')}
  ${left.length?'':'<div class="card"><b>All done for today. Well done!</b><p class="small" style="margin:4px 0 0">Want to try again? Start a fresh demo day below.</p></div>'}
  <button class="btn ${left.length?'ghost':''}" id="fresh" style="margin-top:6px">Start a fresh demo day</button>
@@ -316,8 +317,7 @@ function today(){
 function visit(id){
  const v=S.visits.find(x=>x.id===id);if(!v)return today();const c=cl(v.client);const done=v.status==='done',inV=v.status==='in';
  const due=dueMeds(c,v),slot=slotOf(v.start);const medsOk=due.every(([m,i])=>m.prn||v.meds[i]);const first=c.name.split(' ')[0];
- const prev=S.visits.filter(x=>x.client===c.id&&x.status==='done'&&x.id!==v.id).pop();
- const prevNote=prev?prev.note:'Yesterday 18:10, Tom: '+first+' had a good evening, ate well and went to bed at 9.';
+ const prevNote=prevNoteOf(v);
  const ph=S.photos[v.id]||[];
  return `<div class="bar"><button class="back" data-go="today">‹ Today</button><div class="row spread" style="align-items:flex-start"><h1 style="flex:1">${esc(c.name)}, ${c.age}</h1><div class="row" style="gap:8px;margin-top:6px"><button class="ico plan" data-go="plan-${v.id}" aria-label="Open ${esc(first)}'s care plan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>Care plan</span></button><button class="ico emg" data-go="emergency-${v.id}" aria-label="Emergency: ${esc(first)} needs help"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg><span>Emergency</span></button></div></div><p>${v.start} to ${v.end} · ${TYPES[c.type][0]}</p></div><main>
  <div class="card"><div class="row spread"><h3 style="margin:0">About ${esc(first)}</h3><button class="mic" data-say="brief">▶ Listen</button></div><p style="margin:6px 0">${esc(c.about)}</p>${c.risks.map(r=>`<div class="risk">⚠ ${esc(r)}</div>`).join('')}<p class="small mute" style="margin:8px 0 0">${esc(c.addr)} · ${esc(c.key)}</p>
@@ -325,6 +325,7 @@ function visit(id){
  <p class="small mute" style="margin:6px 0 0">For when you're running late or can't make it. Please tell the office too.</p></div>
  ${inV?`<button class="btn ghost" id="creq" style="margin-bottom:12px">💬 ${esc(first)} wants to cancel or change a visit</button>`:''}
  ${S.requests.filter(r=>r.client===c.id).map(r=>`<div class="rstat">${esc(r.type)}${r.urgent?' · <span class="pill p-late">Urgent</span>':''}: “${esc(r.text)}”<br><b>${r.status==='Sent'?'Sent privately to the office at '+esc(r.at)+'. Waiting for a reply.':esc(r.reply)}</b></div>`).join('')}
+ ${!inV&&!done&&v.carer===ME?`<div class="card" style="background:var(--plum2)"><div class="row spread"><div><b>Catch up before you arrive</b><div class="small mute">Last visit notes and key points, read aloud. Works while driving.</div></div><button class="mic" data-brief="${v.id}">▶ Listen</button></div><p class="small mute" style="margin:8px 0 0">The written notes open when you check in.</p></div>`:''}
  ${!inV&&!done?`<button class="btn" id="checkin">Check in at ${clock()}</button><p class="small mute">The full app confirms you're at the right address. In this trial it just records the time.</p>`:''}
  ${inV?`<button class="btn ghost" id="nocomp" style="margin-bottom:12px;border-color:var(--warn);color:var(--warn)">⚠ Can't complete this visit</button>`:''}
  ${v.outcome?`<div class="card" style="border-left:5px solid var(--warn)"><h3>Visit not completed</h3><p style="margin:0 0 6px"><b>${esc(v.outcome)}</b>${v.outNote?': '+esc(v.outNote):''}</p><p class="small" style="margin:0 0 6px">Recorded at ${esc(v.outAt)}. The office was told straight away${OUT_URGENT.includes(v.outcome)||dueMeds(c,v).some(([m])=>!m.prn)?' and marked it urgent':''}.</p>
@@ -494,7 +495,7 @@ function mTeam(){
  <p class="small mute">Phone numbers are placeholders in this trial.</p></main>${tabs(MT,'m-team')}`;
 }
 function driving(){
- return `<div class="overlay ov-plum" style="justify-content:space-between;text-align:center"><div>${brand.replace('class="brand"','class="brand" style="justify-content:center"')}<h1 style="margin-top:40px">Drive safely</h1><p style="font-size:18px">${S.autoLocked?'We noticed you are driving, so the app is locked.':'The app is locked while you drive.'} Your next visit is ${(()=>{const n=mine().find(v=>v.status!=='done');return n?esc(cl(n.client).name)+' at '+n.start:'none'})()}.</p></div>
+ return `<div class="overlay ov-plum" style="justify-content:space-between;text-align:center"><div>${brand.replace('class="brand"','class="brand" style="justify-content:center"')}<h1 style="margin-top:40px">Drive safely</h1><p style="font-size:18px">${S.autoLocked?'We noticed you are driving, so the app is locked.':'The app is locked while you drive.'} Your next visit is ${(()=>{const n=mine().find(v=>v.status!=='done');return n?esc(cl(n.client).name)+' at '+n.start:'none'})()}.</p>${(()=>{const n=mine().find(v=>v.status!=='done');return n?`<button class="btn" data-brief="${n.id}" style="height:72px;font-size:20px;margin-top:28px">▶ Catch up on ${esc(cl(n.client).name.split(' ')[0])}</button><p class="small" style="opacity:.8;margin-top:6px">Last visit notes read aloud. Tap again to stop.</p>`:''})()}</div>
  <div><button class="sos" id="sos" style="position:relative;left:auto;bottom:auto;margin:0 auto 24px;width:120px;height:120px;font-size:28px" aria-label="SOS. Press and hold for 3 seconds"><svg viewBox="0 0 86 86" style="inset:-8px;width:136px;height:136px"><circle cx="43" cy="43" r="40"/></svg>SOS<small>hold 3s</small></button>
  <div class="row" style="margin-bottom:10px"><a class="btn ghost sm" style="flex:1" href="tel:${OFFICE.num.replace(/ /g,'')}">📞 Office</a><a class="btn ghost sm" style="flex:1" href="tel:${ONCALL.num.replace(/ /g,'')}">📞 On call</a></div><button class="btn" id="parked">I've parked</button><p class="small" style="opacity:.8;margin-top:8px">${S.autoLocked?'It also unlocks by itself a minute after you stop.':''}</p></div></div>`;
 }
@@ -545,6 +546,12 @@ function runSession(){
  try{r.start()}catch(e){setTimeout(runSession,300)}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&dict&&dict.want)stopDictation()});
+function prevNoteOf(v){const c=cl(v.client),first=c.name.split(' ')[0];const prev=S.visits.filter(x=>x.client===c.id&&x.status==='done'&&x.id!==v.id).pop();
+ return prev?(prev.outAt?'Today '+prev.outAt+', '+who(prev.carer).split(' ')[0]+': ':'')+(prev.note||'no notes were written.'):'Yesterday 18:10, Tom: '+first+' had a good evening, ate well and went to bed at 9.'}
+// spoken catch-up for the carer's own upcoming visit: last visit notes first, then the essentials
+function briefText(v){const c=cl(v.client),first=c.name.split(' ')[0];const meds=dueMeds(c,v).filter(([m])=>!m.prn).map(([m])=>m.n);
+ return `Catch up for your visit to ${c.name} at ${v.start}. Last visit: ${prevNoteOf(v)} About ${first}: ${c.brief} ${c.risks.length?'Remember: '+c.risks.join('. ')+'.':''} ${meds.length?'Medicines due at this visit: '+meds.join(', ')+'.':''}`}
+function sayToggle(t){if('speechSynthesis' in window&&speechSynthesis.speaking){speechSynthesis.cancel();toast('Stopped');return}say(t)}
 function say(t){
  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){toast('Read-aloud is blocked here. Open the app in Chrome to listen.');return}
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;const vs=speechSynthesis.getVoices();const gb=vs.find(v=>/en[-_]GB/i.test(v.lang));if(gb)u.voice=gb;
@@ -555,6 +562,7 @@ function say(t){
 function shrink(file){return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const m=640,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};img.onerror=no;img.src=u})}
 
 /* ---------- SOS hold ---------- */
+function bindBrief(){$$('[data-brief]').forEach(b=>b.onclick=()=>{const v=S.visits.find(x=>x.id===b.dataset.brief);if(v&&v.carer===ME&&v.status!=='done')sayToggle(briefText(v))})}
 function bindSos(){
  const b=$('#sos');if(!b)return;let t=null;
  const start=e=>{e.preventDefault();b.classList.add('hold');buzz(30);t=setTimeout(()=>{t=null;b.classList.remove('hold');armSos()},3000)};
@@ -601,7 +609,7 @@ function openRequest(v,c){
 /* ---------- router ---------- */
 function render(){
  const h=route;
- if(S.driving&&h!=='sos'){$('#app').innerHTML=driving();bindSos();$('#parked').onclick=()=>{S.driving=false;S.autoLocked=false;save();render()};return}
+ if(S.driving&&h!=='sos'){$('#app').innerHTML=driving();bindSos();bindBrief();$('#parked').onclick=()=>{S.driving=false;S.autoLocked=false;save();render()};return}
  let html;
  if(!S.role)html=welcome();
  else if(h.startsWith('visit-'))html=visit(h.slice(6));
@@ -617,7 +625,7 @@ function render(){
 let route=location.hash.slice(1)||'';
 function go(h){route=h||'';try{history.pushState(null,'','#'+route)}catch(e){}render();scrollTo(0,0)}
 function bind(h){
- bindSos();
+ bindSos();bindBrief();
  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  $$('[data-role]').forEach(b=>b.onclick=()=>{S.role=b.dataset.role;save();go(S.role==='manager'?'m-alerts':'today')});
  $('#drive')&&($('#drive').onclick=()=>{S.driving=true;S.autoLocked=false;save();render()});
