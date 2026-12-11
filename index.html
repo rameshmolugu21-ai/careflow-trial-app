@@ -175,9 +175,10 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-function installCard(){if(isInstalled())return '';
- if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button></div>`;
- return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol></div>`}
+const APP_VERSION='17';
+function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
+ if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
+ return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
 let geoState='off',geoWatch=null,fastN=0,slowSince=null;
 function startDriveWatch(){
  if(geoWatch!==null||!S.autoDrive)return;
@@ -332,10 +333,10 @@ function more(){
  let used=0;try{used=(localStorage.getItem('careflow_trial_v1')||'').length}catch(e){}
  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  return `<div class="bar">${brand}<h1>Me</h1><p>${S.role==='manager'?'On-call manager':'Emma Hughes · Senior carer'}</p></div><main>
+ ${installCard()}
  ${S.role==='carer'?'<button class="btn ghost" data-go="corner" style="margin-bottom:12px">📓 My corner: private journal</button>':''}
  ${S.role==='carer'?CALL():''}
  ${S.role==='carer'?`<div class="card"><h3>Automatic driving lock</h3><label class="check" style="border:0;padding:0"><input type="checkbox" id="autodrive" ${S.autoDrive?'checked':''}>Lock the app when I'm driving</label><p class="small mute" style="margin:6px 0 0">Uses your phone's location only to measure speed while the app is open. Above 15 mph it locks, leaving SOS and calls. It unlocks after you've been stopped for a minute. Nothing about where you go is saved.</p>${geoState==='denied'?'<p class="small" style="color:var(--red);margin:6px 0 0">Location is blocked, so this cannot work here. In the installed app your phone will ask for permission.</p>':''}</div>`:''}
- ${installCard()}
  <div class="card"><h3>Look</h3><div class="seg">${[['auto','Auto (day and night)'],['day','Always day'],['night','Always night']].map(([k,l])=>`<button data-pick-mode="${k}" aria-pressed="${S.themePref===k}">${l}</button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">Auto uses the light theme from 7am and the night theme from 7pm.</p></div>
  <div class="card"><h3>Switch view</h3><div class="seg"><button data-role="carer" aria-pressed="${S.role==='carer'}">Carer</button><button data-role="manager" aria-pressed="${S.role==='manager'}">Manager</button></div></div>
  <div class="card"><h3>This trial</h3><p class="small" style="margin:0 0 6px">All data is made up and saved only on this phone (${(used/1024).toFixed(0)} KB used). ${inst?'Running as an installed app.':'Tip: add it to your home screen to open it like an app.'}</p>
@@ -602,7 +603,7 @@ render();
 startDriveWatch();
 const sp=$('#splash');requestAnimationFrame(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),260)});
 /* offline support when installed from a web address (not available inside Claude's preview) */
-try{if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&window.top===window&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}}catch(e){}
 }
 </script>
 </body>
