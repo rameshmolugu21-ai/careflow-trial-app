@@ -53,6 +53,9 @@ main{padding:14px 14px calc(var(--sb) + 96px)}
 .row{display:flex;gap:10px;align-items:center}.spread{justify-content:space-between}.wrap{flex-wrap:wrap}
 .mute{color:var(--mute)}.small{font-size:14px}
 .tl{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:0 0 10px}.tl>div{margin:2px 0}
+.avgrid{margin-top:10px}.avday{padding:8px 0;border-bottom:1px solid var(--line)}.avday:last-child{border-bottom:0}.avday>b{display:block;margin-bottom:6px}
+.avslots{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.avslots button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 2px;font-size:12px;font-weight:700;min-height:48px;line-height:1.15}.avslots button small{display:block;font-weight:500;font-size:10px;opacity:.8}
+.avslots button[aria-pressed=true]{background:var(--ok2);border-color:var(--ok);color:var(--ok)}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
 .p-done{background:var(--ok2);color:var(--ok)}.p-in{background:var(--plum2);color:var(--plum)}.p-sch{background:var(--line);color:var(--mute)}.p-late{background:var(--red2);color:var(--red)}.p-warn{background:var(--warn2);color:var(--warn)}
 .visit{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#e4572e);border-radius:16px;padding:12px 14px;margin-bottom:10px}
@@ -189,7 +192,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='38';
+const APP_VERSION='39';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -232,7 +235,7 @@ function seed(old){
  if(ct==='home'){const m=visits.find(x=>x.id==='v1');if(m)m.intake=[{k:'drink',task:3,what:'Tea',amt:'All',off:200,ml:200,note:'',at:fmt(b-120)},{k:'food',task:1,what:'Porridge',amt:'All',note:'',at:fmt(b-125)}]}
  if(ct==='home'){const d=visits.find(x=>x.id==='v2'),j=CLIENTS.find(c=>c.id==='s3').meds.findIndex(m=>m.prn&&m.n==='Paracetamol');if(d&&j>=0){d.meds[j]='Given';(d.medAt=d.medAt||{})[j]=fmt(b-80);(d.medNotes={})[j]='2 tablets for knee pain'}}
  {const w=visits.find(x=>x.id==='w1'),j=CLIENTS.find(c=>c.id==='s4').meds.findIndex(m=>m.n==='Paracetamol');if(w&&j>=0){w.meds[j]='Given';(w.medAt=w.medAt||{})[j]=fmt(b-115)}}
- return {v:1,ctype:ct,breaks:[],handover:'',chat:old?.chat||[],feedback:old?.feedback||[],bst:old?.bst?{...old.bst,n:0}:undefined,mb:old?.mb?{...old.mb,n:0}:undefined,tsR:old?.tsR,seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
+ return {v:1,ctype:ct,breaks:[],handover:'',chat:old?.chat||[],feedback:old?.feedback||[],bst:old?.bst?{...old.bst,n:0}:undefined,mb:old?.mb?{...old.mb,n:0}:undefined,tsR:old?.tsR,av:old?.av,seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
 }
 let S;try{S=JSON.parse(localStorage.getItem('careflow_trial_v1'))}catch(e){}
 const stale=x=>x.day!==dayKey()||!x.seededAt||Date.now()-x.seededAt>3*36e5||!x.visits.some(v=>v.carer===ME&&v.status!=='done');
@@ -341,6 +344,7 @@ function today(){
  const h=new Date().getHours();const hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  return `<div class="bar">${brand}<h1>${hi}, Emma</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · ${left.length} ${left.length===1?ctI().unit:ctI().units} left</p>${callStrip()}</div><main>
  ${bst().nudge?`<button class="card nudge" data-go="boost" id="nudge"><span style="font-size:28px">🌟</span><span><b>Lovely work with ${esc(bst().nudge)}!</b><br><span class="small">Your boost has something for you. Tap to see.</span></span></button>`:''}
+ ${avReminder()}
  ${unread()?`<button class="card" data-go="msgs" style="width:100%;text-align:left;border-color:var(--plum);background:var(--plum2)"><b>✉ ${unread()} new message${unread()>1?'s':''} from the office</b><div class="small mute">Tap to read</div></button>`:''}
  ${S.ctype==='ch'||S.ctype==='live'?'':S.autoDrive?`<p class="small mute" style="margin:0 0 10px">🚗 Driving lock is automatic${geoState==='on'?': on and watching your speed':geoState==='denied'?', but location is blocked here. Use the button below.':''}.</p>`:`<button class="card" data-go="more" style="width:100%;text-align:left"><b>🚗 Turn on automatic driving lock</b><div class="small mute">The app locks itself when you drive. Tap to set up in Me.</div></button>`}
  ${installEvt&&!isInstalled()?installCard():''}
@@ -545,13 +549,67 @@ function privacy(){const sec=(h,t)=>`<h3>${h}</h3><p style="margin:0 0 6px">${t}
  ${sec('What we never collect','Your phone number, IMEI or serial number, contacts, messages, photos outside the app, other apps, location outside check-in, or anything used to track or fingerprint your phone.')}
  ${sec('Questions','Ask your manager first, or use Live chat in the app. Our data protection contact details will be listed here in the full app.')}
  <p class="small mute" style="margin:6px 0 0">Trial version: everything is made up and stays on this phone.</p></div></main>${tabs(S.role==='manager'?MT:CT,'more')}${S.role==='manager'?'':sosBtn}`}
+/* ---------- availability (weeks ahead) ---------- */
+const AVS=[['Morning','7–11'],['Lunch','11–2'],['Tea','2–5:30'],['Evening','5:30–8:30'],['Night','8:30–11']];
+const AV_CFG={weeks:4,dueDays:10}; // company setting: 4 weeks ahead, each week due the Friday 10 days before it starts
+const dk2=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const kDate=k=>new Date(k+'T12:00:00');
+const addD=(k,n)=>{const d=kDate(k);d.setDate(d.getDate()+n);return dk2(d)};
+const nextMon=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((8-d.getDay())%7||7));return dk2(d)};
+const avWeeks=()=>Array.from({length:AV_CFG.weeks},(_,i)=>addD(nextMon(),7*i));
+const avDue=k=>addD(k,-AV_CFG.dueDays);
+const dShort=k=>kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const wcLabel=k=>'w/c '+kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function av(){if(!S.av){const wk={};const n=nextMon();wk[n]={d:[[1,1,1,0,0],[1,1,1,0,0],[1,1,1,1,0],[1,1,1,0,0],[1,1,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],sent:null};wk[n].sent={at:dShort(addD(n,-11))+' 18:20',snap:JSON.stringify(wk[n].d)};
+ S.av={wk,pat:null,off:[{id:'o1',from:addD(n,14),to:addD(n,18),why:'Holiday',note:'Family wedding in Cardiff',status:'Approved',at:'2 Dec'}],snooze:null}}return S.av}
+const avWeek=k=>{const A=av();return A.wk[k]=A.wk[k]||{d:Array.from({length:7},()=>[0,0,0,0,0]),sent:null}};
+const avState=k=>{const w=av().wk[k];if(!w||!w.sent)return 'new';return JSON.stringify(w.d)===w.sent.snap?'sent':'changed'};
+const avUnsent=()=>avWeeks().filter(k=>avState(k)!=='sent');
+const offOn=k=>av().off.find(o=>o.status!=='Declined'&&k>=o.from&&k<=o.to);
+let avSel=null;
+function availability(){
+ const A=av(),W=avWeeks();if(!avSel||!W.includes(avSel))avSel=avUnsent()[0]||W[0];
+ const k=avSel,w=avWeek(k),st=avState(k),due=avDue(k),late=dayKey()>due;
+ const days=Array.from({length:7},(_,i)=>addD(k,i));
+ return `<div class="bar">${brand}<button class="back" data-go="more">← Me</button><h1>My availability</h1><p>${COMPANY} plans the rota ${AV_CFG.weeks} weeks ahead</p></div><main>
+ <div class="card" style="background:var(--plum2);border:0"><p class="small" style="margin:0">Tap the times you can work. You can change a week any time and send an update. Your office sees only what you send.</p></div>
+ <div class="seg" style="margin-bottom:12px">${W.map(x=>{const s=avState(x);return `<button data-avw="${x}" aria-pressed="${x===k}">${wcLabel(x)}<br><span class="small" style="font-weight:500">${s==='sent'?'✓ Sent':s==='changed'?'Not sent yet (changed)':'Due '+dShort(avDue(x)).split(' ').slice(0,1)+' '+kDate(avDue(x)).getDate()}</span></button>`}).join('')}</div>
+ <div class="card"><div class="row spread"><h3 style="margin:0">${wcLabel(k)}</h3><span class="pill ${st==='sent'?'p-done':st==='changed'?'p-warn':'p-sch'}">${st==='sent'?'Sent '+esc(w.sent.at):st==='changed'?'Changes not sent':'Not sent'}</span></div>
+ ${late&&st!=='sent'?`<p class="small mute" style="margin:6px 0 0">The office may have started this week's rota. Send it anyway and they'll fit you in where they can.</p>`:`<p class="small mute" style="margin:6px 0 0">Due ${dShort(due)}.</p>`}
+ <div class="avgrid">${days.map((d,i)=>{const o=offOn(d);return `<div class="avday"><b>${dShort(d).split(' ').slice(0,2).join(' ')}</b>${o?`<span class="pill ${o.status==='Approved'?'p-done':'p-warn'}">Time off${o.status==='Pending'?' (asked)':''}</span>`:`<div class="avslots">${AVS.map(([n,t],j)=>`<button data-avd="${i}" data-avs="${j}" aria-pressed="${!!w.d[i][j]}" aria-label="${n} ${t}">${n}<small>${t}</small></button>`).join('')}</div>`}</div>`}).join('')}</div>
+ <div class="row wrap" style="margin-top:10px;gap:6px"><button class="btn ghost sm" id="avcopy">Copy last week</button>${A.pat?'<button class="btn ghost sm" id="avpat">Use my usual week</button>':''}<button class="btn ghost sm" id="avsavepat">Save as my usual week</button><button class="btn ghost sm" id="avclear">Clear</button></div>
+ <button class="btn" id="avsend" style="margin-top:14px" ${st==='sent'?'disabled':''}>${st==='sent'?'✓ Sent to the office':st==='changed'?'Send update to the office':'Send to the office'}</button></div>
+ <div class="card"><div class="row spread"><h3 style="margin:0">Time off</h3><button class="btn sm" id="avoff">Ask for time off</button></div>
+ ${A.off.length?A.off.slice().reverse().map(o=>`<div class="entry"><b>${esc(o.why)}</b>: ${dShort(o.from)}${o.to!==o.from?' to '+dShort(o.to):''} <span class="pill ${o.status==='Approved'?'p-done':o.status==='Declined'?'p-late':'p-sch'}">${esc(o.status)}</span>${o.note?`<div class="small mute">${esc(o.note)}</div>`:''}${o.reply?`<div class="small">Office: ${esc(o.reply)}</div>`:''}</div>`).join(''):'<p class="small mute" style="margin:8px 0 0">No requests yet.</p>'}</div>
+ </main>${tabs(CT,'more')}`;
+}
+function avReminder(){
+ if(S.role!=='carer')return '';const A=av();if(A.snooze===dayKey())return '';
+ const k=avWeeks().find(x=>avState(x)==='new'&&avDue(x)>=dayKey()&&(kDate(avDue(x))-kDate(dayKey()))/864e5<=3);if(!k)return '';
+ return `<div class="card" style="border-color:var(--plum)"><b>🗓 When you have a minute</b><p class="small" style="margin:4px 0 8px">Your availability for ${wcLabel(k)} is due ${dShort(avDue(k))}. It takes about a minute.</p><div class="row"><button class="btn sm" data-avgo="${k}">Add it now</button><button class="btn ghost sm" id="avlater">Later</button></div></div>`;
+}
+function bindAvail(){
+ const k=avSel;
+ $$('[data-avw]').forEach(b=>b.onclick=()=>{avSel=b.dataset.avw;render()});
+ $$('[data-avd]').forEach(b=>b.onclick=()=>{const w=avWeek(k);const i=+b.dataset.avd,j=+b.dataset.avs;w.d[i][j]=w.d[i][j]?0:1;save();b.setAttribute('aria-pressed',!!w.d[i][j]);const st=avState(k),bt=$('#avsend');bt.disabled=st==='sent';bt.textContent=st==='sent'?'✓ Sent to the office':st==='changed'?'Send update to the office':'Send to the office'});
+ $('#avcopy').onclick=()=>{const p=av().wk[addD(k,-7)];if(!p){toast('Nothing saved for the week before');return}avWeek(k).d=JSON.parse(JSON.stringify(p.d));save();render();toast('Copied. Check and send.')};
+ $('#avpat')&&($('#avpat').onclick=()=>{avWeek(k).d=JSON.parse(JSON.stringify(av().pat));save();render();toast('Your usual week is filled in. Check and send.')});
+ $('#avsavepat').onclick=()=>{av().pat=JSON.parse(JSON.stringify(avWeek(k).d));save();render();toast('Saved as your usual week')};
+ $('#avclear').onclick=()=>{avWeek(k).d=Array.from({length:7},()=>[0,0,0,0,0]);save();render()};
+ $('#avsend').onclick=()=>{const w=avWeek(k);w.sent={at:dShort(dayKey())+' '+clock(),snap:JSON.stringify(w.d)};save();const nx=avUnsent()[0];if(nx)avSel=nx;render();toast(w.d.some(r=>r.some(Boolean))?'Sent. Thank you!':'Sent: not available that week')};
+ $('#avoff').onclick=()=>{const t=nextMon();sheet(`<h2>Ask for time off</h2><p class="small mute">Goes to the office to approve. You'll see the answer here.</p>
+  <div class="row" style="gap:8px"><div style="flex:1"><label class="f" for="tofrom">From</label><input type="date" id="tofrom" value="${t}" min="${dayKey()}" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)"></div><div style="flex:1"><label class="f" for="toto">To</label><input type="date" id="toto" value="${t}" min="${dayKey()}" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)"></div></div>
+  <label class="f" style="margin-top:12px">Reason</label><div class="seg">${['Holiday','Appointment','Family','Other'].map(o=>`<button data-pick="${o}" aria-pressed="false">${o}</button>`).join('')}</div>
+  <label class="f" for="tonote" style="margin-top:12px">Note (optional)</label><textarea id="tonote" placeholder="For example: dentist at 2pm, free from 4pm"></textarea>`,
+  (why,note)=>{let a=$('#tofrom').value,b=$('#toto').value;if(!a||!b){toast('Please choose the dates');return false}if(b<a)[a,b]=[b,a];av().off.push({id:'o'+Date.now(),from:a,to:b,why,note,status:'Pending',at:dShort(dayKey())});save();toast('Sent to the office');render()})};
+}
 function more(){
  let used=0;try{used=(localStorage.getItem('careflow_trial_v1')||'').length}catch(e){}
  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  return `<div class="bar">${brand}<h1>Me</h1><p>${S.role==='manager'?'On-call manager':'Emma Hughes · Senior carer'}</p></div><main>
  <button class="btn ghost" data-go="privacy" style="margin-bottom:12px;text-align:left">🔒 Privacy notice: how your data is used</button>
  ${installCard()}
- ${S.role==='carer'?'<button class="btn ghost" data-go="corner" style="margin-bottom:12px">📓 My corner: private journal</button><div class="card"><h3>My work</h3><button class="btn ghost" data-go="timesheet">🕒 My timesheet</button></div>':''}
+ ${S.role==='carer'?'<button class="btn ghost" data-go="corner" style="margin-bottom:12px">📓 My corner: private journal</button><div class="card"><h3>My work</h3><button class="btn ghost" data-go="timesheet">🕒 My timesheet</button><button class="btn ghost" data-go="avail" style="margin-top:8px">🗓 My availability'+(avUnsent().length?' <span class="pill p-sch">'+avUnsent().length+' week'+(avUnsent().length>1?'s':'')+' to send</span>':'')+'</button></div>':''}
  <div class="card"><h3>Help</h3><div class="seg wrap" style="flex-direction:column;align-items:stretch">${S.role==='carer'?'<button data-go="chat" style="text-align:left">💬 App help chat (problems with the app)</button><button data-go="feedback" style="text-align:left">⭐ Give feedback about the app</button>':''}</div></div>
   ${S.role==='carer'?`<div class="card"><h3>Automatic driving lock</h3><label class="check" style="border:0;padding:0"><input type="checkbox" id="autodrive" ${S.autoDrive?'checked':''}>Lock the app when I'm driving</label><p class="small mute" style="margin:6px 0 0">Uses your phone's location only to measure speed while the app is open. Above 15 mph it locks, leaving SOS and calls. It unlocks after you've been stopped for a minute. Nothing about where you go is saved.</p>${geoState==='denied'?'<p class="small" style="color:var(--red);margin:6px 0 0">Location is blocked, so this cannot work here. In the installed app your phone will ask for permission.</p>':''}</div>`:''}
  ${S.role==='carer'?`<div class="card"><h3>Type of care (trial preview)</h3><div class="seg wrap">${Object.entries(TYPES).map(([k,[l]])=>`<button data-ctype="${k}" aria-pressed="${(S.ctype||'home')===k}">${l}</button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">See how a carer's day looks in each type of service. This starts a fresh sample day.</p></div>`:''}
@@ -882,7 +940,7 @@ function render(){
  else if(h.startsWith('emergency-'))html=emergency(h.slice(10));
  else if(h.startsWith('plan-'))html=plan(h.slice(5));
  else if(h==='sos')html=sosScreen();
- else if(h==='boost')html=boost();else if(h==='corner')html=corner();else if(h==='more')html=more();else if(h==='timesheet')html=timesheet();else if(h==='chat')html=chat();else if(h==='feedback')html=feedback();else if(h==='privacy')html=privacy();
+ else if(h==='boost')html=boost();else if(h==='corner')html=corner();else if(h==='more')html=more();else if(h==='timesheet')html=timesheet();else if(h==='avail')html=availability();else if(h==='chat')html=chat();else if(h==='feedback')html=feedback();else if(h==='privacy')html=privacy();
  else if(h==='msgs')html=msgs();else if(h.startsWith('msg-'))html=msg(h.slice(4));else if(h==='m-msgs')html=mMsgs();
  else if(h==='m-live')html=mLive();else if(h==='m-team')html=mTeam();else if(h==='m-boost')html=mBoost();else if(h==='m-alerts')html=mAlerts();
  else html=S.role==='manager'?mAlerts():today();
@@ -893,6 +951,9 @@ let route=location.hash.slice(1)||'';
 function go(h){route=h||'';try{history.pushState(null,'','#'+route)}catch(e){}render();scrollTo(0,0)}
 function bind(h){
  bindSos();bindBrief();
+ if(h==='avail')bindAvail();
+ $$('[data-avgo]').forEach(b=>b.onclick=()=>{avSel=b.dataset.avgo;go('avail')});
+ $('#avlater')&&($('#avlater').onclick=()=>{av().snooze=dayKey();save();render()});
  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  $$('[data-role]').forEach(b=>b.onclick=()=>{S.role=b.dataset.role;save();go(S.role==='manager'?'m-alerts':'today')});
  $('#drive')&&($('#drive').onclick=()=>{S.driving=true;S.autoLocked=false;save();render()});

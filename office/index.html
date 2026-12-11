@@ -73,6 +73,8 @@ dl.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0}dl.kv d
 .blk.done{opacity:.55;cursor:default}.blk.in{box-shadow:0 0 0 2px var(--ink)}.blk.late{border-color:var(--red);box-shadow:0 0 0 2px var(--red2)}.blk.warn::after{content:"⚠";position:absolute;right:3px;top:2px;background:#fff;color:var(--warn);border-radius:50%;width:16px;height:16px;font-size:11px;text-align:center;line-height:16px}
 .blk.sel{outline:3px solid var(--ink);outline-offset:1px}.blk.drag{opacity:.85;z-index:3;cursor:grabbing}
 .unas .trk{background-color:var(--warn2)}
+.na{position:absolute;top:0;bottom:0;background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(120,140,160,.2) 7px 14px);pointer-events:none}
+.avm{display:inline-grid;grid-template-columns:repeat(5,9px);gap:2px}.avm i{height:16px;border-radius:2px;background:var(--line)}.avm i.on{background:var(--ok)}
 .nowline{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2;pointer-events:none}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 2px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .panel{position:fixed;top:0;right:0;bottom:0;width:380px;max-width:100vw;background:var(--card);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,30,60,.12);z-index:20;padding:20px;overflow-y:auto}
@@ -111,12 +113,15 @@ const shortDay=k=>new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'s
 const wd=k=>(new Date(k+'T12:00:00').getDay()+6)%7; // 0 = Monday
 const clock=()=>fmt(nowMin());
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
-const APP_VERSION='1';
+const APP_VERSION='2';
 const TYPES={home:['Home care','#e4572e'],sl:['Supported living','#2d7dd2'],live:['Live-in care','#8e44ad'],ch:['Care home','#1f9d74']};
 const NATIONS={eng:['England','CQC'],sco:['Scotland','Care Inspectorate'],wal:['Wales','CIW'],ni:['Northern Ireland','RQIA']};
 const SLOTS=['Morning','Lunch','Tea','Evening','Bedtime'];
 const TRAIN=['Medication','Moving and handling','Safeguarding','First aid','Infection control','Dementia care','Food hygiene'];
 const ME_NAME='Joanne Pike';
+const AVS=[['Morning',420,660],['Lunch',660,840],['Tea',840,1050],['Evening',1050,1230],['Night',1230,1380]];
+const DUE={fri10:['Friday, 10 days before the week',-10],mon14:['Monday, 2 weeks before the week',-14],fri3:['Friday before the week',-3]};
+const AV_SAMPLE={c1:[1,1,1,0,0],c2:[1,1,0,1,1],c3:[1,1,1,1,1],c4:[1,1,1,1,0],c5:[1,1,1,0,0],c7:[1,1,1,1,0],c8:[1,1,1,1,1]};
 const CLIENTS=[
  {id:'s1',food:{menu:['Porridge','Toast and jam','Cereal','Boiled egg'],monitor:false},fluid:{target:1500,monitor:true},prefs:'Wakes about 7:30. Prefers female carers for personal care. Likes Radio 2, tea with one sugar and talking about her years as a school cook. Gets anxious after dark: close the curtains and leave a lamp on.',goal:'To stay living at home with her cat, Bobby.',phone:'0113 496 0011',name:'Margaret Ellis',age:82,dob:'14/03/1944',nhs:'999 000 0011',type:'home',addr:'12 Ash Grove, Headingley, Leeds LS6 2AB',key:'Key safe 4471',about:'Living with dementia. Likes tea with one sugar and Radio 2 on.',risks:['Can become anxious in the evening','Key safe by the back door'],conds:'Dementia (Alzheimer\'s), high blood pressure',allergy:'Penicillin',dnacpr:'No DNACPR in place: full resuscitation',gp:'Hyde Park Surgery, 0113 000 0001',kin:'Sarah Ellis (daughter) 07700 900111',meds:[{n:'Donepezil',d:'10 mg',q:'1 tablet',r:'by mouth',slots:['Bedtime'],why:'Helps with memory and thinking in dementia'},{n:'Paracetamol',d:'500 mg',q:'2 tablets',r:'by mouth',slots:['Morning','Lunch','Tea','Evening'],gap:4,max:8,unit:'tablets',why:'Pain relief'},{n:'Lorazepam',d:'0.5 mg',q:'1 tablet',r:'by mouth',t:'When needed for anxiety',slots:[],gap:6,why:'Calms severe anxiety',prn:true,max:2,unit:'tablets'}],tasks:['Help with washing and dressing','Prepare breakfast','Check fridge for out-of-date food','Encourage a drink'],how:[['Margaret washes her own face and hands. Help with her back and legs at the sink, seated on the stool. Lay out two outfits and let her choose. Check her skin for redness while dressing.','a'],['Porridge with a spoon of honey, made with semi-skimmed milk. Serve at the kitchen table, not in bed. Cut toast into small pieces if offered.','a'],['Look at use-by dates on milk, meat and ready meals. Throw away anything out of date and note it, so the family can restock.','m'],['Leave a full glass of water or squash on her side table and a second in the kitchen. Margaret forgets to drink, so offer a drink before you leave.','a']],brief:'Margaret is 82 and lives alone. She was a school cook for thirty years and loves talking about it. Mornings are her best time.'},
  {id:'s2',food:{menu:['Chicken casserole','Fish pie','Soup and sandwich','Jacket potato'],monitor:true},fluid:{target:1600,monitor:false},prefs:'Likes his routine on time. Does the crossword after breakfast. Prefers to make his own tea. Retired engineer, likes things explained properly.',goal:'To manage his diabetes and keep driving to the allotment.',phone:'0113 496 0022',name:'Arthur Green',age:78,dob:'02/11/1948',nhs:'999 000 0022',type:'home',addr:'5 Elm Court, Roundhay, Leeds LS8 1CD',key:'Arthur opens the door',about:'Type 2 diabetes. Independent, likes the crossword.',risks:['Check blood sugar before breakfast'],conds:'Type 2 diabetes, arthritis',allergy:'None known',dnacpr:'No DNACPR in place: full resuscitation',gp:'Roundhay Medical Centre, 0113 000 0002',kin:'Paul Green (son) 07700 900222',meds:[{n:'Metformin',d:'500 mg',q:'1 tablet',r:'by mouth with food',slots:['Morning','Evening'],why:'Lowers blood sugar in type 2 diabetes'},{n:'Atorvastatin',d:'20 mg',q:'1 tablet',r:'by mouth',slots:['Bedtime'],leaveOk:true,why:'Lowers cholesterol'}],tasks:['Blood sugar reading','Prepare a meal','Record food and drink'],how:[['Arthur does his own finger-prick test; watch and record the number. Below 4 or above 15: call the office straight away.','a'],['Diabetic-friendly meal from his freezer list. No sugary puddings. Wholemeal bread is in the bread bin.','a'],['Note what he ate and roughly how much he drank. Use the food and fluid chart.','m']],brief:'Arthur is a retired engineer. He likes things done properly and on time.'},
@@ -135,7 +140,7 @@ const CARERS0=[
  {id:'c1',name:'Emma Hughes',role:'Senior carer',phone:'07700 900601',pc:'LS6',avail:[1,1,1,1,1,1,0],hours:37.5,tr:[300,40,200,9,150,260,120]},
  {id:'c2',name:'Tom Davies',role:'Carer',phone:'07700 900602',pc:'LS5',avail:[1,1,1,1,1,1,0],hours:30,tr:[180,-12,90,300,11,null,200]},
  {id:'c3',name:'Grace Turner',role:'Carer',phone:'07700 900603',pc:'LS8',avail:[1,1,0,1,1,1,1],hours:30,tr:[250,170,320,200,90,140,60]},
- {id:'c4',name:'James Wilson',role:'Carer',phone:'07700 900604',pc:'LS7',avail:[0,1,1,1,1,1,1],hours:24,tr:[-3,80,210,150,180,null,100]},
+ {id:'c4',name:'James Wilson',role:'Carer',phone:'07700 900604',pc:'LS7',avail:[1,1,1,1,1,0,0],hours:24,tr:[-3,80,210,150,180,null,100]},
  {id:'c5',name:'Sophie Walker',role:'Support worker',phone:'07700 900605',pc:'LS11',avail:[1,1,1,1,1,0,0],hours:37.5,tr:[160,230,25,310,200,null,150]},
  {id:'c7',name:'Sarah Roberts',role:'Senior care assistant',phone:'07700 900607',pc:'LS17',avail:[1,1,1,1,1,1,1],hours:40,tr:[120,190,280,60,240,330,170]},
  {id:'c8',name:'Mark Bennett',role:'Live-in carer',phone:'07700 900608',pc:'LS8',avail:[1,1,1,1,1,1,1],hours:48,tr:[220,260,140,180,300,200,null]}
@@ -155,8 +160,10 @@ let S;try{S=JSON.parse(localStorage.getItem(STORE))}catch(e){}
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){toast('Browser storage is full.')}};
 function trDates(c){const o={};TRAIN.forEach((t,i)=>{if(c.tr[i]!=null)o[t]=addDays(today(),c.tr[i])});return o}
 function sampleState(setup){
+ const mon0=monOf(today());
  const clients=JSON.parse(JSON.stringify(CLIENTS)).map(c=>({...c,assess:c.assess||defaultAssess(c),pattern:PATTERN.filter(p=>p[0]===c.id).map(p=>({start:p[1],mins:p[2],carer:p[3]}))}));
- const carers=CARERS0.map(c=>({id:c.id,name:c.name,role:c.role,phone:c.phone,pc:c.pc,avail:c.avail,hours:c.hours,train:trDates(c)}));
+ const carers=CARERS0.map(c=>{const wk={};for(let w=0;w<5;w++){if((c.id==='c2'&&w>=2)||(c.id==='c4'&&w>=3))continue;const k=addDays(mon0,7*w);wk[k]={d:c.avail.map((on,i)=>on?AV_SAMPLE[c.id].slice():[0,0,0,0,0]),at:shortDay(addDays(k,-12-(hash(c.id+k)%4)))}}
+  return {id:c.id,name:c.name,role:c.role,phone:c.phone,pc:c.pc,avail:c.avail,hours:c.hours,train:trDates(c),wk}});
  const t=today(),n=nowMin();
  return {v:1,setup,clients,carers,days:{},alerts:[
   {id:'a1',kind:'med',title:'Medicine: refused (Margaret Ellis)',who:'Emma Hughes',text:'Paracetamol 500 mg was recorded as "Refused" by Emma Hughes at the morning visit. Margaret said she had no pain.',at:fmt(Math.max(n-140,480)),day:t,ok:false},
@@ -171,9 +178,10 @@ function sampleState(setup){
   {at:t+' 08:47',who:'Emma Hughes',kind:'Medicines',what:'Recorded "Refused"',detail:'Paracetamol 500 mg, Margaret Ellis'},
   {at:t+' 09:15',who:ME_NAME,kind:'Care plans',what:'Updated task how-to',detail:'Doris Khan: Check pressure area'},
   {at:t+' 09:40',who:'Sarah Roberts',kind:'Visits',what:'Finished care round',detail:'Oakwood House morning round'}],
-  settings:{nation:setup?.nation||'eng',office:'09:00-17:00',oncall:'07700 900500',noteMin:20,travelWarn:true,theme:'auto'},boostN:0};
+  settings:{nation:setup?.nation||'eng',office:'09:00-17:00',oncall:'07700 900500',noteMin:20,travelWarn:true,theme:'auto',availOn:true,availWeeks:4,availDue:'fri10'},boostN:0,avRemind:{},
+  timeoff:[{id:'t1',carer:'c2',from:addDays(mon0,9),to:addDays(mon0,11),why:'Holiday',note:'Short break in the Lakes',status:'Pending',at:shortDay(addDays(today(),-1))},{id:'t2',carer:'c3',from:addDays(today(),3),to:addDays(today(),3),why:'Appointment',note:'Hospital appointment, free after 3pm',status:'Approved',at:shortDay(addDays(today(),-6))}]};
 }
-function emptyState(setup){return {v:1,setup,clients:[],carers:[],days:{},alerts:[],messages:[],audit:[],settings:{nation:setup.nation,office:'09:00-17:00',oncall:'',noteMin:20,travelWarn:true,theme:'auto'},boostN:0}}
+function emptyState(setup){return {v:1,setup,clients:[],carers:[],days:{},alerts:[],messages:[],audit:[],settings:{nation:setup.nation,office:'09:00-17:00',oncall:'',noteMin:20,travelWarn:true,theme:'auto',availOn:true,availWeeks:4,availDue:'fri10'},boostN:0,avRemind:{},timeoff:[]}}
 function defaultAssess(c){
  const t=c.tasks.join(' ').toLowerCase();
  return {mobility:/frame|walk|exercise/.test(t+c.risks.join(' ').toLowerCase())?'Walks short distances with a frame. Needs someone close by on stairs and steps.':'Walks independently indoors.',
@@ -183,21 +191,29 @@ function defaultAssess(c){
   comms:c.about||'',skin:/pressure|cream|heel/.test(t)?'At risk of pressure damage. Check heels and bottom at each personal care visit.':'',night:''};
 }
 if(S&&S.v!==1)S=null;
-if(S){S.days=S.days||{};S.alerts=S.alerts||[];S.audit=S.audit||[];S.messages=S.messages||[]}
+if(S){S.timeoff=S.timeoff||[];S.avRemind=S.avRemind||{};if(S.settings&&S.settings.availOn===undefined)Object.assign(S.settings,{availOn:true,availWeeks:4,availDue:'fri10'});S.days=S.days||{};S.alerts=S.alerts||[];S.audit=S.audit||[];S.messages=S.messages||[]}
 
 /* ----- phone trial link: alerts raised in the phone trial on this same browser show here too ----- */
-function pullPhone(){try{const P=JSON.parse(localStorage.getItem('careflow_trial_v1')||'null');if(!P||!S)return;(P.alerts||[]).forEach(a=>{const id='p:'+a.id;if(!S.alerts.some(x=>x.id===id)&&a.day===P.day&&!a.ok)S.alerts.push({...a,id,day:today(),phone:true})})}catch(e){}}
+function pullPhone(){try{const P=JSON.parse(localStorage.getItem('careflow_trial_v1')||'null');if(!P||!S)return;const e=S.carers.find(c=>c.name==='Emma Hughes');if(e&&P.av){e.wk=e.wk||{};Object.entries(P.av.wk||{}).forEach(([k,w])=>{if(w.sent)e.wk[k]={d:JSON.parse(w.sent.snap),at:w.sent.at+' (phone)'}});(P.av.off||[]).forEach(o=>{const id='p:'+o.id;if(o.id!=='o1'&&!S.timeoff.some(x=>x.id===id))S.timeoff.push({id,carer:e.id,from:o.from,to:o.to,why:o.why,note:o.note,status:'Pending',at:o.at,phone:true})})}
+ (P.alerts||[]).forEach(a=>{const id='p:'+a.id;if(!S.alerts.some(x=>x.id===id)&&a.day===P.day&&!a.ok)S.alerts.push({...a,id,day:today(),phone:true})})}catch(e){}}
 
 /* ----- visits for a day (made up, deterministic) ----- */
 const cl=id=>S.clients.find(c=>c.id===id);const cr=id=>S.carers.find(c=>c.id===id);const who=id=>cr(id)?.name||'Needs a carer';
 const first=n=>String(n||'').split(' ')[0];
+function monOf(k){return addDays(k,-wd(k))}
+function offOf(c,k){return (S.timeoff||[]).find(o=>o.carer===c.id&&o.status==='Approved'&&k>=o.from&&k<=o.to)}
+function avOf(c,k){const w=c.wk?.[monOf(k)];if(w&&S.settings.availOn!==false)return {sent:true,d:w.d[wd(k)]};return {sent:false,d:c.avail[wd(k)]?[1,1,1,1,1]:[0,0,0,0,0]}}
+function avFits(c,k,v){const a=avOf(c,k).d,s=toMin(v.start),e=toMin(v.end);return AVS.every(([,a0,a1],j)=>a[j]||e<=a0||s>=a1)}
+const avWeeksO=()=>Array.from({length:(S.settings.availWeeks||4)+1},(_,i)=>addDays(monOf(today()),7*i));
+const dueOf=k=>addDays(k,DUE[S.settings.availDue||'fri10'][1]);
+const avText=d=>d.every(Boolean)?'All day':d.some(Boolean)?AVS.filter((_,j)=>d[j]).map(x=>x[0]).join(', '):'Not available';
 const pcd=c=>((c?.addr||'').match(/\b(LS\d+)\b/)||['',''])[1];
 function drive(a,b){const x=pcd(a),y=pcd(b);if(!x||!y)return 15;if(x===y)return 6;return Math.min(25,8+Math.abs(parseInt(x.slice(2))-parseInt(y.slice(2)))*2)}
 function genDay(k){
  const t=today(),n=nowMin(),past=k<t,isT=k===t,out=[];
  S.clients.forEach(c=>(c.pattern||[]).forEach((p,i)=>{
   const s=toMin(p.start),e=s+p.mins,h=hash(k+c.id+i),id='v'+k.replace(/-/g,'')+c.id+'_'+i;
-  let carer=p.carer;if(carer&&!cr(carer))carer=null;if(carer&&!cr(carer).avail[wd(k)]&&!past)carer=null;
+  let carer=p.carer;if(carer&&!cr(carer))carer=null;if(carer&&!past&&(!cr(carer).avail[wd(k)]||offOf(cr(carer),k)||!avFits(cr(carer),k,{start:p.start,end:fmt(e)})))carer=null;
   const v={id,client:c.id,carer,start:p.start,end:fmt(e),status:'sch'};
   if(past||(isT&&e<=n)){if(!carer&&isT){v.status='sch'}else{if(!carer)v.carer=p.carer||S.carers[0]?.id;v.status='done';const d=(h%13)-4;v.inAt=fmt(s+d);v.outAt=fmt(e+d+((h>>3)%5)-2);v.note=NOTES[h%NOTES.length];v.tasksDone=(c.tasks||[]).length;v.medsDone=(c.meds||[]).filter(m=>!m.prn).length}}
   else if(isT&&s<=n){v.status='in';v.inAt=fmt(s+(h%6)-2)}
@@ -214,7 +230,9 @@ function rotaWarnings(k){
  const add=(v,t)=>{(W[v.id]=W[v.id]||[]).push(t);list.push({v,t})};
  vs.filter(v=>!v.carer&&v.status!=='done').forEach(v=>add(v,'No carer yet for '+cl(v.client).name+' at '+v.start));
  S.carers.forEach(c=>{const mine=vs.filter(v=>v.carer===c.id).sort((a,b)=>toMin(a.start)-toMin(b.start));
-  if(mine.length&&!c.avail[wd(k)])mine.filter(v=>v.status==='sch').forEach(v=>add(v,first(c.name)+' isn\'t available on '+dayName(k).split(' ')[0]+'s'));
+  const off=offOf(c,k),A=avOf(c,k);
+  if(off)mine.filter(v=>v.status==='sch').forEach(v=>add(v,first(c.name)+' is on time off ('+off.why.toLowerCase()+')'));
+  else mine.filter(v=>v.status==='sch'&&!avFits(c,k,v)).forEach(v=>add(v,A.sent?first(c.name)+' isn\'t available then: they said '+avText(A.d).toLowerCase():first(c.name)+' doesn\'t usually work on '+dayName(k).split(' ')[0]+'s'));
   for(let i=1;i<mine.length;i++){const a=mine[i-1],b=mine[i],gap=toMin(b.start)-toMin(a.end);
    if(gap<0)add(b,first(c.name)+' has two visits at the same time ('+cl(a.client).name.split(' ')[0]+' and '+cl(b.client).name.split(' ')[0]+')');
    else if(S.settings.travelWarn&&cl(a.client).type!=='ch'&&cl(b.client).type!=='ch'){const need=drive(cl(a.client),cl(b.client));if(gap<need&&a.client!==b.client)add(b,first(c.name)+' has '+gap+' min to travel about '+need+' min to '+cl(b.client).name.split(' ')[0])}}
@@ -227,8 +245,8 @@ function trainIssues(){const out=[];S.carers.forEach(c=>TRAIN.forEach(t=>{const 
 function log(kind,what,detail){S.audit.push({at:today()+' '+clock(),who:ME_NAME,kind,what,detail});save()}
 
 /* ----- shell ----- */
-const NAV=[['today','🏠','Today'],['rota','🗓','Rota'],['clients','🧑‍🦳','Clients'],['carers','👥','Carers'],['alerts','🔔','Alerts'],['messages','💬','Messages'],['reports','📊','Timesheets and reports'],['audit','🧾','Audit log'],['settings','⚙️','Settings']];
-let ROUTE=[],rotaDay=today(),sel=null,repR=null,cFilter='all',auditF='All',undoFn=null;
+const NAV=[['today','🏠','Today'],['rota','🗓','Rota'],['clients','🧑‍🦳','Clients'],['carers','👥','Carers'],['availability','🗓','Availability'],['alerts','🔔','Alerts'],['messages','💬','Messages'],['reports','📊','Timesheets and reports'],['audit','🧾','Audit log'],['settings','⚙️','Settings']];
+let BIND_AV=null,ROUTE=[],rotaDay=today(),sel=null,repR=null,cFilter='all',auditF='All',undoFn=null;
 function shell(active,body){
  const nA=S.alerts.filter(a=>!a.ok).length;
  return `<div class="app"><nav class="side" aria-label="Main"><div class="logo"><i>✿</i>CareFlow</div><div class="co">${esc(S.setup.company)} · back office</div>
@@ -241,7 +259,7 @@ function render(){
  if(!S||!S.setup){document.getElementById('root').innerHTML=setupView();bindSetup();return}
  applyMode();
  const h=(location.hash.slice(1)||'today').split('/');ROUTE=h;
- const V={today:vToday,rota:vRota,clients:vClients,client:vClient,carers:vCarers,carer:vCarer,alerts:vAlerts,messages:vMessages,reports:vReports,audit:vAudit,settings:vSettings}[h[0]]||vToday;
+ const V={availability:vAvail,today:vToday,rota:vRota,clients:vClients,client:vClient,carers:vCarers,carer:vCarer,alerts:vAlerts,messages:vMessages,reports:vReports,audit:vAudit,settings:vSettings}[h[0]]||vToday;
  const act=h[0]==='client'?'clients':h[0]==='carer'?'carers':V===vToday?'today':h[0];
  document.getElementById('root').innerHTML=shell(act,V());
  bindCommon();(BIND[h[0]]||(()=>{}))();
@@ -294,6 +312,8 @@ function needs(){
  const tm=addDays(t,1),un2=day(tm).filter(v=>!v.carer);if(un2.length)out.push({ic:'📅',tx:`<b>${un2.length} visit${un2.length>1?'s':''} tomorrow without a carer</b>`,btn:`<button class="btn sm ghost" data-rota-day="${tm}">Open tomorrow</button>`});
  const w=rotaWarnings(t).list.filter(x=>x.v.carer);if(w.length)out.push({ic:'⚠️',tx:`<b>${w.length} thing${w.length>1?'s':''} to check on today's rota</b><div class="small mute">${esc(w[0].t)}${w.length>1?' and more':''}</div>`,btn:`<a class="btn sm ghost" href="#rota">Check rota</a>`});
  const ti=trainIssues();const ex=ti.filter(x=>x.s[0]==='tr-out');if(ti.length)out.push({ic:'🎓',tx:`<b>${ex.length?ex.length+' training course'+(ex.length>1?'s':'')+' expired':''}${ex.length&&ti.length>ex.length?', ':''}${ti.length>ex.length?(ti.length-ex.length)+' due in the next 30 days':''}</b><div class="small mute">${ti.slice(0,3).map(x=>esc(first(x.c.name))+': '+esc(x.t)).join(' · ')}</div>`,btn:`<a class="btn sm ghost" href="#carers">See training</a>`});
+ const pt=(S.timeoff||[]).filter(o=>o.status==='Pending');if(pt.length)out.push({ic:'🌴',tx:`<b>${pt.length} time-off request${pt.length>1?'s':''} to answer</b><div class="small mute">${pt.map(o=>esc(first(who(o.carer)))+': '+shortDay(o.from)).join(' · ')}</div>`,btn:`<a class="btn sm ghost" href="#availability">Review</a>`});
+ if(S.settings.availOn){const wk=avWeeksO().slice(1).find(k=>S.carers.some(c=>!c.wk?.[k])&&dueOf(k)<=addDays(t,7));if(wk){const ns=S.carers.filter(c=>!c.wk?.[wk]);out.push({ic:'🗓',tx:`<b>${ns.length} carer${ns.length>1?'s haven\'t':' hasn\'t'} sent availability for w/c ${shortDay(wk).split(' ').slice(1).join(' ')}</b><div class="small mute">${ns.map(c=>esc(first(c.name))).join(', ')} · due ${shortDay(dueOf(wk))}</div>`,btn:`<a class="btn sm ghost" href="#availability/${wk}">See availability</a>`})}}
  const rp=S.messages.filter(m=>m.replies.length&&!m.seenReply);if(rp.length)out.push({ic:'💬',tx:`<b>${rp.length} new repl${rp.length>1?'ies':'y'} from carers</b>`,btn:`<a class="btn sm ghost" href="#messages">Read</a>`});
  return out.sort((a,b)=>(b.urg?1:0)-(a.urg?1:0));
 }
@@ -320,7 +340,8 @@ function boostCard(){if(S.alerts.some(a=>!a.ok&&(a.kind==='sos'||a.kind==='em'))
 const H0=7*60,H1=22*60,SPAN=H1-H0;
 function vRota(){
  const k=rotaDay,vs=day(k),{W,list}=rotaWarnings(k);
- const rows=[{id:null,name:'Needs a carer',sub:'Drag a visit onto a carer'},...S.carers.map(c=>({id:c.id,name:c.name,sub:c.role,off:!c.avail[wd(k)]}))];
+ const rows=[{id:null,name:'Needs a carer',sub:'Drag a visit onto a carer'},...S.carers.map(c=>{const A=avOf(c,k),o=offOf(c,k),pend=(S.timeoff||[]).find(x=>x.carer===c.id&&x.status==='Pending'&&k>=x.from&&k<=x.to);return {id:c.id,name:c.name,sub:c.role,off:!!o||!A.d.some(Boolean),offWhy:o?'Time off: '+o.why:A.sent?'Not available today':'Doesn\'t usually work today',A,pend}})];
+ const shade=r=>r.id===null||r.off?'':AVS.map(([,a0,a1],j)=>r.A.d[j]?'':`<div class="na" style="left:${(Math.max(a0,H0)-H0)/SPAN*100}%;width:${(Math.min(a1,H1)-Math.max(a0,H0))/SPAN*100}%"></div>`).join('');
  const pos=v=>{const s=Math.max(toMin(v.start),H0),e=Math.min(toMin(v.end),H1);return `left:${(s-H0)/SPAN*100}%;width:${Math.max((e-s)/SPAN*100,1.2)}%`};
  const blk=v=>{const c=cl(v.client),s=vstate(v,k);return `<div class="blk ${s} ${W[v.id]?'warn':''} ${sel===v.id?'sel':''}" style="--c:${TYPES[c.type][1]};${pos(v)}" data-v="${v.id}" title="${esc(c.name)} ${v.start}–${v.end}${W[v.id]?' · '+esc(W[v.id].join('; ')):''}"><b>${esc(c.name.split(' ')[0])}</b> ${v.start}</div>`};
  const nl=k===today()&&nowMin()>H0&&nowMin()<H1?`<div class="nowline" style="left:${(nowMin()-H0)/SPAN*100}%"></div>`:'';
@@ -329,8 +350,8 @@ function vRota(){
  +(list.length?`<div class="card" style="border-left:5px solid var(--warn)"><b>⚠ ${list.length} thing${list.length>1?'s':''} to check</b><ul class="small" style="margin:6px 0 0;padding-left:18px">${list.slice(0,6).map(x=>`<li><a href="#" data-pick-v="${x.v.id}">${esc(x.t)}</a></li>`).join('')}${list.length>6?`<li class="mute">and ${list.length-6} more</li>`:''}</ul></div>`:`<div class="card" style="border-left:5px solid var(--ok)"><b>✓ No clashes, travel or availability problems on this day.</b></div>`)
  +`<div class="rota" id="rota"><div class="hours"><div class="rn"></div><div>${Array.from({length:15},(_,i)=>`<span>${pad(7+i)}:00</span>`).join('')}</div></div>
  ${rows.map(r=>{const mine=vs.filter(v=>v.status!=='cancelled'&&(r.id===null?!v.carer:v.carer===r.id));const mins=mine.reduce((s,v)=>s+toMin(v.end)-toMin(v.start),0);
-  return `<div class="rr ${r.id===null?'unas':''}"><div class="rn"><b>${esc(r.name)}</b><div class="mute">${r.id===null?esc(r.sub):r.off?'Not available today':esc(r.sub)+' · '+(mins/60).toFixed(1)+'h'}</div></div><div class="trk ${r.off?'off':''}" data-row="${r.id??''}">${nl}${mine.map(blk).join('')}</div></div>`}).join('')}</div>
- <div class="legend">${Object.values(TYPES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:var(--red)"></i>Late or now line</span><span>Faded = done (locked)</span><span>⚠ = check this</span></div>`;
+  return `<div class="rr ${r.id===null?'unas':''}"><div class="rn"><b>${esc(r.name)}</b><div class="mute">${r.id===null?esc(r.sub):r.off?esc(r.offWhy):esc(r.sub)+' · '+(mins/60).toFixed(1)+'h'}</div>${r.id&&!r.off&&!r.A.sent&&S.settings.availOn?'<div class="small" style="color:var(--warn)">No availability sent</div>':''}${r.pend?'<div class="small" style="color:var(--warn)">Asked for time off</div>':''}</div><div class="trk ${r.off?'off':''}" data-row="${r.id??''}">${shade(r)}${nl}${mine.map(blk).join('')}</div></div>`}).join('')}</div>
+ <div class="legend">${Object.values(TYPES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><i style="background:var(--red)"></i>Late or now line</span><span>Faded = done (locked)</span><span>⚠ = check this</span><span><i style="background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px)"></i>Not available</span></div>`;
 }
 function visitPanel(v,k){
  const c=cl(v.client),s=vstate(v,k),{W}=rotaWarnings(k),locked=s==='done'||s==='in';
@@ -492,6 +513,29 @@ function vCarer(){
  <div class="card"><h2>Next 7 days</h2><table><thead><tr><th>Day</th><th>Visits</th><th>Hours</th></tr></thead><tbody>${wk.map(([k,vs])=>`<tr><td>${shortDay(k)}</td><td class="small">${vs.map(v=>v.start+' '+esc(first(cl(v.client).name))).join(' · ')||'<span class="mute">None</span>'}</td><td>${(vs.reduce((s,v)=>s+toMin(v.end)-toMin(v.start),0)/60).toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
+/* ----- Availability ----- */
+function vAvail(){
+ const W=avWeeksO();let k=ROUTE[1]&&W.includes(ROUTE[1])?ROUTE[1]:(W.slice(1).find(x=>S.carers.some(c=>!c.wk?.[x]))||W[1]);
+ const days=Array.from({length:7},(_,i)=>addDays(k,i)),sent=S.carers.filter(c=>c.wk?.[k]),ns=S.carers.filter(c=>!c.wk?.[k]);
+ const pend=(S.timeoff||[]).filter(o=>o.status==='Pending'),done=(S.timeoff||[]).filter(o=>o.status!=='Pending').slice(-6).reverse();
+ if(!S.carers.length)return ph('Availability','When your carers can work.')+guide('No carers yet','Add carers and they can send their availability from the phone app, weeks ahead.','','<a class="btn" href="#carers/new">+ Add a carer</a>');
+ const mini=d=>`<span class="avm" title="${esc(avText(d))}">${d.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</span>`;
+ return ph('Availability and time off',S.settings.availOn?`Carers send their availability ${S.settings.availWeeks||4} weeks ahead. Each week is due by: ${DUE[S.settings.availDue||'fri10'][0]}.`:'Availability from the app is switched off in Settings, so the rota uses usual working days.',`<a class="btn ghost" href="#settings">Change these rules</a>`)
+ +`<div class="seg" style="margin-bottom:12px">${W.map((x,i)=>{const n=S.carers.filter(c=>c.wk?.[x]).length;return `<button data-avk="${x}" aria-pressed="${x===k}">${i===0?'This week':'w/c '+shortDay(x).split(' ').slice(1).join(' ')}<br><span class="small" style="font-weight:500">${n} of ${S.carers.length} sent</span></button>`}).join('')}</div>
+ ${pend.length?`<div class="card" style="border-left:5px solid var(--warn)"><h2>Time off to answer</h2>${pend.map(o=>{const c=cr(o.carer);let clash=0;for(let d=o.from;d<=o.to;d=addDays(d,1))if(S.days[d])clash+=S.days[d].filter(v=>v.carer===o.carer&&v.status==='sch').length;return `<div class="need"><div class="ic">🌴</div><div class="tx"><b>${esc(c?.name)}: ${esc(o.why)}</b>, ${shortDay(o.from)}${o.to!==o.from?' to '+shortDay(o.to):''}${o.note?`<div class="small">${esc(o.note)}</div>`:''}<div class="small mute">Asked ${esc(o.at)}${o.phone?' · from the phone trial':''}${clash?` · ${clash} planned visit${clash>1?'s':''} will move to "Needs a carer"`:''}</div></div><button class="btn sm" data-toa="${o.id}">Approve</button><button class="btn ghost sm" data-tod="${o.id}">Decline</button></div>`}).join('')}</div>`:''}
+ <div class="card">${ns.length?`<div class="row spread wrap" style="margin-bottom:10px"><div><b>Not sent yet: ${ns.map(c=>esc(c.name)).join(', ')}</b><div class="small mute">Due ${shortDay(dueOf(k))}. Until then the rota uses their usual working days.</div></div>${S.avRemind[k]?`<span class="pill p-ok">Gentle reminder sent ${esc(S.avRemind[k])}</span>`:`<button class="btn sm" id="avrem">Send one gentle reminder</button>`}</div>`:`<p style="margin:0 0 10px"><b>✓ Everyone has sent their availability for this week.</b></p>`}
+ <div style="overflow-x:auto"><table><thead><tr><th>Carer</th>${days.map(d=>`<th style="text-align:center">${shortDay(d).split(' ').slice(0,2).join(' ')}</th>`).join('')}<th>Sent</th></tr></thead><tbody>
+ ${S.carers.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="small mute">${esc(c.role)}</div></td>${days.map(d=>{const o=offOf(c,d),A=avOf(c,d);return `<td style="text-align:center">${o?`<span class="pill p-sch">Off</span>`:A.sent?mini(A.d):`<span class="small mute" title="Usual working day">${A.d.some(Boolean)?'usual':'–'}</span>`}</td>`}).join('')}<td class="small">${c.wk?.[k]?esc(c.wk[k].at):'<span class="pill p-warn">Not yet</span>'}</td></tr>`).join('')}
+ </tbody></table></div><p class="small mute" style="margin:8px 0 0">Bars show Morning, Lunch, Tea, Evening and Night. Green means available. The rota shades the times people aren't available and warns you if a visit is booked outside them.</p></div>
+ ${done.length?`<div class="card"><h2>Recent time off</h2><table><tbody>${done.map(o=>`<tr><td>${esc(who(o.carer))}</td><td>${esc(o.why)}</td><td>${shortDay(o.from)}${o.to!==o.from?' to '+shortDay(o.to):''}</td><td><span class="pill ${o.status==='Approved'?'p-ok':'p-red'}">${o.status}</span></td><td class="small">${esc(o.reply||'')}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+BIND_AV=()=>{
+ $$('[data-avk]').forEach(b=>b.onclick=()=>location.hash='availability/'+b.dataset.avk);
+ $('#avrem')?.addEventListener('click',()=>{const W=avWeeksO(),k=ROUTE[1]&&W.includes(ROUTE[1])?ROUTE[1]:(W.slice(1).find(x=>S.carers.some(c=>!c.wk?.[x]))||W[1]);const ns=S.carers.filter(c=>!c.wk?.[k]);ns.forEach(c=>S.messages.push({id:'m'+Date.now()+c.id,to:c.id,about:'About you',text:'When you have a minute, please add your availability for w/c '+shortDay(k).split(' ').slice(1).join(' ')+' in the app (Me, then My availability). Thank you!',at:clock(),day:today(),confirm:false,readAt:null,okAt:null,replies:[]}));S.avRemind[k]=shortDay(today());log('Carers','Sent availability reminder','w/c '+k+': '+ns.map(c=>c.name).join(', '));save();render();toast('One reminder sent. We won\'t send another for this week.')});
+ $$('[data-toa]').forEach(b=>b.onclick=()=>{const o=S.timeoff.find(x=>x.id===b.dataset.toa);o.status='Approved';o.reply='Approved. Enjoy your time off.';let n=0;for(let d=o.from;d<=o.to;d=addDays(d,1))(S.days[d]||[]).forEach(v=>{if(v.carer===o.carer&&v.status==='sch'){v.carer=null;n++}});
+  log('Carers','Approved time off',who(o.carer)+': '+o.why+', '+o.from+' to '+o.to);save();render();toast('Approved'+(n?`. ${n} visit${n>1?'s':''} moved to "Needs a carer" on the rota.`:'.'))});
+ $$('[data-tod]').forEach(b=>b.onclick=()=>{const o=S.timeoff.find(x=>x.id===b.dataset.tod);modal(`<h2>Decline time off?</h2><p class="small mute">${esc(who(o.carer))}: ${esc(o.why)}, ${shortDay(o.from)}${o.to!==o.from?' to '+shortDay(o.to):''}</p><label class="f" for="tdr">Reason (they'll see this)</label><textarea id="tdr" placeholder="For example: we're short that week. Could you take the Tuesday instead?"></textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-x>Cancel</button><button class="btn red" id="tdok">Decline</button></div>`,(d,close)=>d.querySelector('#tdok').onclick=()=>{const r=d.querySelector('#tdr').value.trim();if(r.length<5){toast('Please give a short, kind reason');return}o.status='Declined';o.reply=r;log('Carers','Declined time off',who(o.carer)+': '+o.why+'. Reason: '+r);save();close();render();toast('Declined. They\'ll see your reason in the app.')})});
+};
 /* ----- Alerts (same actions as the phone manager view) ----- */
 const ALOG=(a,t)=>{(a.log=a.log||[]).push({at:clock(),t});save()};
 const aClient=a=>S.clients.find(c=>(a.title+' '+a.text).includes(c.name));
@@ -608,6 +652,10 @@ function vSettings(){
  <label class="f" for="st-nm">Shortest visit note allowed (characters)</label><input id="st-nm" type="number" min="0" max="200" value="${s.noteMin}" style="width:120px">
  <label class="row small" style="gap:8px;margin-top:12px"><input type="checkbox" id="st-tw" ${s.travelWarn?'checked':''} style="width:auto"> Warn me on the rota when travel time is too tight</label>
  <p class="small mute">Always on, can't be switched off: medicine dose gaps, the check-out checklist, locked records with a reason to change them, and the audit log.</p>
+ <h2 style="margin-top:16px">Carer availability</h2><label class="row small" style="gap:8px"><input type="checkbox" id="st-av" ${s.availOn!==false?'checked':''} style="width:auto"> Carers send their availability in the app</label>
+ <label class="f">How far ahead</label><div class="seg">${[2,4,6,8].map(n=>`<button data-stw="${n}" aria-pressed="${(s.availWeeks||4)===n}">${n} weeks</button>`).join('')}</div>
+ <label class="f" for="st-due">Each week is due by</label><select id="st-due">${Object.entries(DUE).map(([k,[n]])=>`<option value="${k}" ${(s.availDue||'fri10')===k?'selected':''}>${n}</option>`).join('')}</select>
+ <p class="small mute">Carers get one gentle reminder in the app 3 days before it's due. No repeated nagging.</p>
  <label class="f">Look</label><div class="seg">${[['auto','Automatic'],['day','Day'],['night','Night']].map(([k,n])=>`<button data-th="${k}" aria-pressed="${s.theme===k}">${n}</button>`).join('')}</div></div></div>
  <div class="row" style="justify-content:flex-end;margin-bottom:14px"><button class="btn" id="st-save">Save settings</button></div>
  <div class="card"><h2>Trial data</h2><p class="small mute">Everything here is made up and stays in this browser. Nothing is sent anywhere.</p><div class="row wrap"><button class="btn ghost" id="st-reset">Start again with sample data</button><button class="btn ghost" id="st-empty">Start again empty (see the setup guide)</button></div></div>`;
@@ -619,7 +667,7 @@ function searchResults(q){
  const intent=[[/med|mar|tablet|dose/,'meds','Medicines'],[/plan|task|how/,'plan','Care plan'],[/assess/,'assess','Assessment'],[/visit|history|note/,'visits','Visits'],[/phone|call|contact|kin|gp|address|nhs|allerg|dnacpr|emergenc/,'overview','Overview']].find(([r])=>r.test(q));
  S.clients.forEach(c=>{const n=c.name.toLowerCase();if(w.some(x=>x.length>1&&(n.split(' ').some(p=>p.startsWith(x)))))R.push(intent?[`#client/${c.id}/${intent[1]}`,`${c.name} › ${intent[2]}`]:[`#client/${c.id}`,`${c.name} · ${TYPES[c.type][0]}`])});
  S.carers.forEach(c=>{const n=c.name.toLowerCase();if(w.some(x=>x.length>1&&n.split(' ').some(p=>p.startsWith(x))))R.push([`#carer/${c.id}`,`${c.name} · ${c.role}${/train/.test(q)?' › Training':''}`])});
- const P=[[/late|alert|sos|concern|refus/,'#alerts','Alerts'],[/rota|schedul|cover|unassign|who.?s on|tomorrow/,'#rota','Rota'],[/train|expir|dbs/,'#carers','Training matrix'],[/timesheet|hours|pay|report|export|travel/,'#reports','Timesheets and reports'],[/audit|cqc|inspect|log/,'#audit','Audit log'],[/message|text|tell/,'#messages','Messages'],[/setting|on.?call|office hours/,'#settings','Settings'],[/add.*client|new client/,'#clients/new','Add a client'],[/add.*carer|new carer/,'#carers/new','Add a carer']];
+ const P=[[/late|alert|sos|concern|refus/,'#alerts','Alerts'],[/rota|schedul|cover|unassign|who.?s on|tomorrow/,'#rota','Rota'],[/train|expir|dbs/,'#carers','Training matrix'],[/availab|time.?off|holiday|leave|free/,'#availability','Availability and time off'],[/timesheet|hours|pay|report|export|travel/,'#reports','Timesheets and reports'],[/audit|cqc|inspect|log/,'#audit','Audit log'],[/message|text|tell/,'#messages','Messages'],[/setting|on.?call|office hours/,'#settings','Settings'],[/add.*client|new client/,'#clients/new','Add a client'],[/add.*carer|new carer/,'#carers/new','Add a carer']];
  P.forEach(([r,h,t])=>{if(r.test(q))R.push([h,t])});
  NAV.forEach(([h,,l])=>{if(l.toLowerCase().startsWith(q)&&!R.some(x=>x[0]==='#'+h))R.push(['#'+h,l])});
  return R.slice(0,8);
@@ -641,6 +689,7 @@ function bindCommon(){
  $('#mbn')?.addEventListener('click',()=>{S.boostN=(S.boostN||0)+1;save();render()});
 }
 const BIND={
+ availability:()=>BIND_AV(),
  rota:bindRota,
  clients(){$$('[data-cf]').forEach(b=>b.onclick=()=>{cFilter=b.dataset.cf;render()});
   if(ROUTE[1]==='new'){$$('[data-tm]').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));$('#nc-n').focus();
@@ -681,10 +730,10 @@ const BIND={
   $('#exts').onclick=()=>{const [a,b]=range(),{T}=timesheet(a,b);csv(`timesheets_${a}_to_${b}.csv`,[['Carer','From','To','Visits','Worked (min)','Travel (min)','Waiting (min)','Late arrivals','Paid total (min)'],...T.map(x=>[x.c.name,a,b,x.visits,x.worked,x.travel,x.wait,x.late,x.worked+x.travel])]);toast('Timesheets downloaded')};
   $('#exvr').onclick=()=>{const [a,b]=range();const V=visitsIn(a,b);csv(`visits_${a}_to_${b}.csv`,[['Date','Client','Care type','Carer','Planned start','Planned end','Checked in','Checked out','Status','Note'],...V.map(([k,v])=>[k,cl(v.client).name,TYPES[cl(v.client).type][0],who(v.carer),v.start,v.end,v.inAt||'',v.outAt||'',STP[vstate(v,k)][1],v.note||''])]);toast('Visit report downloaded')}},
  audit(){$$('[data-af]').forEach(b=>b.onclick=()=>{auditF=b.dataset.af;render()});$('#exau').onclick=()=>{csv('audit_log_'+today()+'.csv',[['When','Who','Area','What','Details'],...S.audit.map(x=>[x.at,x.who,x.kind,x.what,x.detail])]);toast('Audit log downloaded')}},
- settings(){let th=S.settings.theme;const types=[...S.setup.types];
+ settings(){let th=S.settings.theme,aw=S.settings.availWeeks||4;$$('[data-stw]').forEach(b=>b.onclick=()=>{aw=+b.dataset.stw;$$('[data-stw]').forEach(x=>x.setAttribute('aria-pressed',x===b))});const types=[...S.setup.types];
   $$('[data-th]').forEach(b=>b.onclick=()=>{th=b.dataset.th;$$('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $$('[data-sty]').forEach(b=>b.onclick=()=>{const k=b.dataset.sty,i=types.indexOf(k);if(i>=0){if(types.length===1){toast('Keep at least one');return}types.splice(i,1)}else types.push(k);b.setAttribute('aria-pressed',i<0)});
-  $('#st-save').onclick=()=>{const s=S.settings;S.setup.company=$('#st-co').value.trim()||S.setup.company;s.nation=$('#st-n').value;s.office=$('#st-o').value.trim();s.oncall=$('#st-oc').value.trim();s.noteMin=Math.max(0,+$('#st-nm').value||0);s.travelWarn=$('#st-tw').checked;s.theme=th;S.setup.types=types;log('Settings','Saved settings','Registered in '+NATIONS[s.nation][0]+', note minimum '+s.noteMin);save();render();toast('Settings saved')};
+  $('#st-save').onclick=()=>{const s=S.settings;S.setup.company=$('#st-co').value.trim()||S.setup.company;s.nation=$('#st-n').value;s.office=$('#st-o').value.trim();s.oncall=$('#st-oc').value.trim();s.noteMin=Math.max(0,+$('#st-nm').value||0);s.travelWarn=$('#st-tw').checked;s.theme=th;s.availOn=$('#st-av').checked;s.availWeeks=aw;s.availDue=$('#st-due').value;S.setup.types=types;log('Settings','Saved settings','Registered in '+NATIONS[s.nation][0]+', note minimum '+s.noteMin);save();render();toast('Settings saved')};
   $('#st-reset').onclick=()=>{modal(`<h2>Start again with sample data?</h2><p>This clears everything in this trial office and loads the made-up company again.</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-x>Keep my data</button><button class="btn red" id="ok">Start again</button></div>`,(d,close)=>d.querySelector('#ok').onclick=()=>{const su={...S.setup,sample:true};S=sampleState(su);save();close();location.hash='today';render();toast('Sample data loaded')})};
   $('#st-empty').onclick=()=>{modal(`<h2>Start again empty?</h2><p>This clears everything in this trial office and shows the setup guide.</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-x>Keep my data</button><button class="btn red" id="ok">Clear and start</button></div>`,(d,close)=>d.querySelector('#ok').onclick=()=>{S=null;localStorage.removeItem(STORE);SU={step:1,company:'',nation:'eng',types:['home'],sample:false};close();location.hash='';render()})}}
 };
