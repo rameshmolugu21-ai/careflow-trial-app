@@ -186,7 +186,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='29';
+const APP_VERSION='30';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -229,7 +229,7 @@ function seed(old){
  if(ct==='home'){const m=visits.find(x=>x.id==='v1');if(m)m.intake=[{k:'drink',task:3,what:'Tea',amt:'All',off:200,ml:200,note:'',at:fmt(b-120)},{k:'food',task:1,what:'Porridge',amt:'All',note:'',at:fmt(b-125)}]}
  if(ct==='home'){const d=visits.find(x=>x.id==='v2'),j=CLIENTS.find(c=>c.id==='s3').meds.findIndex(m=>m.prn&&m.n==='Paracetamol');if(d&&j>=0){d.meds[j]='Given';(d.medAt=d.medAt||{})[j]=fmt(b-80);(d.medNotes={})[j]='2 tablets for knee pain'}}
  {const w=visits.find(x=>x.id==='w1'),j=CLIENTS.find(c=>c.id==='s4').meds.findIndex(m=>m.n==='Paracetamol');if(w&&j>=0){w.meds[j]='Given';(w.medAt=w.medAt||{})[j]=fmt(b-115)}}
- return {v:1,ctype:ct,breaks:[],handover:'',seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
+ return {v:1,ctype:ct,breaks:[],handover:'',chat:old?.chat||[],feedback:old?.feedback||[],tsR:old?.tsR,seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
 }
 let S;try{S=JSON.parse(localStorage.getItem('careflow_trial_v1'))}catch(e){}
 const stale=x=>x.day!==dayKey()||!x.seededAt||Date.now()-x.seededAt>3*36e5||!x.visits.some(v=>v.carer===ME&&v.status!=='done');
@@ -420,12 +420,64 @@ function corner(){
  <div class="card"><b>Need to talk?</b><p class="small" style="margin:4px 0 0">Your manager, or the free Samaritans line on 116 123, any time of day.</p></div>
  </main>${tabs(CT,'more')}${sosBtn}`;
 }
+
+/* ---------- timesheet, support chat, app feedback, privacy ---------- */
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const rnd=seed=>{let h=2166136261;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),16777619);return ()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return ((h^=h>>>16)>>>0)/4294967296}};
+// worked days before today are made-up history; today uses the visits recorded on this phone
+function dayLog(d){const k=dkey(d),tk=dkey(new Date());if(k>tk)return null;
+ if(k===tk){const fin=mine().filter(v=>v.status==='done'&&!v.outcome);if(!fin.length)return null;const x=daySummary(fin);return {visits:fin.length,work:x.care,travel:(S.ctype||'home')==='home'?x.travel:0,wait:(S.ctype||'home')==='home'?x.wait:0,today:true}}
+ const r=rnd('emma'+k),dow=d.getDay();if(dow===0||(dow===6&&r()<.6)||r()<.1)return null;
+ const n=5+Math.floor(r()*5);let work=0,travel=0,wait=0;for(let i=0;i<n;i++){work+=[30,30,45,45,60][Math.floor(r()*5)];if(i){travel+=7+Math.floor(r()*12);wait+=Math.floor(r()*12)}}
+ return {visits:n,work,travel,wait}}
+function tsRange(){const t=new Date();t.setHours(12,0,0,0);const R=S.tsR||{mode:'week'};let a,b=new Date(t);
+ if(R.mode==='week'){a=new Date(t);a.setDate(t.getDate()-((t.getDay()+6)%7))}else if(R.mode==='month'){a=new Date(t.getFullYear(),t.getMonth(),1,12)}
+ else{a=new Date((R.from||dkey(t))+'T12:00');b=new Date((R.to||dkey(t))+'T12:00');if(a>b)[a,b]=[b,a];if((b-a)/864e5>92){a=new Date(b);a.setDate(b.getDate()-92)}}
+ return [a,b]}
+function timesheet(){const R=S.tsR||{mode:'week'};const [a,b]=tsRange();const days=[];for(const d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const l=dayLog(d);if(l)days.push([new Date(d),l])}
+ const T=days.reduce((o,[,l])=>({v:o.v+l.visits,w:o.w+l.work,t:o.t+l.travel,q:o.q+l.wait}),{v:0,w:0,t:0,q:0});
+ const f=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+ return `<div class="bar"><button class="back" data-go="more">‹ Me</button><h1>My timesheet</h1><p>${f(a)} to ${f(b)}</p></div><main>
+ <div class="seg" style="margin-bottom:10px">${[['week','This week'],['month','This month'],['range','Dates']].map(([k,l])=>`<button data-tsm="${k}" aria-pressed="${R.mode===k}">${l}</button>`).join('')}</div>
+ ${R.mode==='range'?`<div class="row" style="gap:8px;margin-bottom:10px"><label class="small" style="flex:1">From<input type="date" id="tsf" value="${R.from||dkey(a)}" max="${dkey(new Date())}"></label><label class="small" style="flex:1">To<input type="date" id="tst" value="${R.to||dkey(b)}" max="${dkey(new Date())}"></label></div>`:''}
+ <div class="daysum" style="grid-template-columns:repeat(2,1fr)"><div><b>${T.v}</b><span>Visits completed</span></div><div><b>${hm(T.w)}</b><span>Worked (care time)</span></div><div><b>${hm(T.t)}</b><span>Travel</span></div><div><b>${hm(T.q)}</b><span>Waiting</span></div></div>
+ <p class="small mute" style="margin:6px 2px 12px">${days.length} day${days.length===1?'':'s'} worked · total ${hm(T.w+T.t+T.q)} including travel and waiting</p>
+ <div class="card">${days.length?days.slice().reverse().map(([d,l])=>`<div class="row spread" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${f(d)}</b>${l.today?' <span class="pill p-in">Today so far</span>':''}<div class="small mute">${l.visits} visits · travel ${hm(l.travel)} · waiting ${hm(l.wait)}</div></div><b>${hm(l.work)}</b></div>`).join(''):'<p class="mute">No completed visits in these dates.</p>'}</div>
+ <p class="small mute">Trial: days before today are made-up examples. In the full app this comes from your check-in and check-out times, with real drive times, and you can send a query to the office if something looks wrong.</p></main>${tabs(CT,'more')}${sosBtn}`}
+const CHAT_REPLIES=[[/password|log ?in|sign ?in|locked out/i,'If you are locked out, your office can reset your sign-in in a minute. Would you like me to let them know?'],
+ [/slow|sync|offline|signal|lag/i,'Everything you record is saved on your phone first, so you can keep working with no signal. It sends in the background when you are back online.'],
+ [/dictat|speak|voice|microphone/i,'For dictation, tap Speak once and talk normally. It keeps listening until you tap it again. Check the microphone is allowed for the app in your phone settings.'],
+ [/install|home screen|update/i,'To get the latest version, close the app and open it again while you have signal. The version number is on the Me tab.'],
+ [/client|medic|tablet|visit|rota/i,'For anything about a client, your rota or care, please contact your office or on-call manager. Support can help with the app itself, and we never need client details here.']];
+function chat(){const m=S.chat||[];return `<div class="bar"><button class="back" data-go="more">‹ Me</button><h1>Live chat</h1><p>CareFlow app support · usually replies in a few minutes</p></div><main>
+ <div class="rstat" style="margin-bottom:10px">Demo: in this trial the replies are automatic. Please don't share client details here. For care questions, call your office.</div>
+ <div class="card" id="chatlog" style="min-height:220px">${m.length?'':'<p class="mute small">Ask us anything about using the app.</p>'}${m.map(x=>`<div style="display:flex;justify-content:${x.me?'flex-end':'flex-start'};margin:6px 0"><div style="max-width:80%;padding:8px 12px;border-radius:14px;background:${x.me?'var(--plum)':'var(--plum2)'};color:${x.me?'#fff':'var(--ink)'}">${esc(x.t)}<div style="font-size:11px;opacity:.75;margin-top:2px">${x.me?'You':'CareFlow support'} · ${esc(x.at)}</div></div></div>`).join('')}</div>
+ <div class="row" style="gap:8px"><input type="text" id="chatin" maxlength="300" placeholder="Type a message" style="flex:1"><button class="btn sm" id="chatsend" style="width:auto">Send</button></div>
+ </main>${tabs(CT,'more')}${sosBtn}`}
+function feedback(){const f=S.fb||{};const past=S.feedback||[];return `<div class="bar"><button class="back" data-go="more">‹ Me</button><h1>Feedback about the app</h1><p>Goes to the CareFlow team, not to your employer</p></div><main>
+ <div class="card"><h3>How is the app working for you?</h3><div class="row" style="gap:6px;font-size:30px">${[1,2,3,4,5].map(n=>`<button class="lnk" data-star="${n}" aria-label="${n} star${n>1?'s':''}" style="font-size:32px;text-decoration:none">${n<=(f.stars||0)?'★':'☆'}</button>`).join('')}</div>
+ <div class="seg wrap" style="margin-top:10px">${['Idea','Something is wrong','Praise'].map(k=>`<button data-fbk="${k}" aria-pressed="${f.kind===k}">${k}</button>`).join('')}</div>
+ <label class="f" for="fbt" style="margin-top:10px">Tell us more (optional)</label><textarea id="fbt" maxlength="400" placeholder="For example: the Speak button is great, but I'd like bigger text on the medicine list">${esc(f.text||'')}</textarea>
+ <p class="small mute">Please don't include client names or details.</p><button class="btn" id="fbsend">Send feedback</button></div>
+ ${past.length?`<div class="card"><h3>You sent</h3>${past.slice().reverse().map(x=>`<p class="small" style="margin:6px 0"><b>${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</b> ${esc(x.kind||'')} · ${esc(x.at)}<br>${esc(x.text)}</p>`).join('')}<p class="small mute" style="margin:0">Trial: kept on this phone only.</p></div>`:''}
+ </main>${tabs(CT,'more')}${sosBtn}`}
+function privacy(){const sec=(h,t)=>`<h3>${h}</h3><p style="margin:0 0 6px">${t}</p>`;return `<div class="bar"><button class="back" data-go="more">‹ Me</button><h1>Privacy notice</h1><p>For carers and staff · plain English</p></div><main><div class="card">
+ ${sec('Who is responsible for your data','Your employer, the care company you work for, decides how your work data and the people you support\'s data are used. They are the <b>controller</b>. CareFlow provides the app and stores the data for them. We are the <b>processor</b> and only use it as they instruct.')}
+ ${sec('What we hold about you','Your name, role, contact details, rota, check-in and check-out times, the care records you write, and messages with your office. If you use them: the location at check-in, photos taken in the app, voice dictation and your private journal.')}
+ ${sec('Why','To plan and record care safely, to meet the law (Health and Social Care Act 2008, CQC, Care Inspectorate, CIW and RQIA rules), to pay you correctly and to keep you safe at work, for example SOS alerts.')}
+ ${sec('What we never do','We never sell your data or use it for adverts. The app does not read your contacts, messages, gallery or other apps, and does not track you outside working time.')}
+ ${sec('Where it is kept','On UK servers only, encrypted when stored and when sent. Care records are kept as long as the law requires, usually at least 3 to 8 years depending on the type of record and the UK nation.')}
+ ${sec('Your private journal','My corner is private to you. Only a note you choose to send as a concern goes to your manager.')}
+ ${sec('Your rights','You can ask your employer for a copy of your data, to correct it, or to object to how it is used. You can also complain to the Information Commissioner\'s Office (ico.org.uk, 0303 123 1113).')}
+ ${sec('Questions','Ask your manager first, or use Live chat in the app. Our data protection contact details will be listed here in the full app.')}
+ <p class="small mute" style="margin:6px 0 0">Trial version: everything is made up and stays on this phone.</p></div></main>${tabs(S.role==='manager'?MT:CT,'more')}${S.role==='manager'?'':sosBtn}`}
 function more(){
  let used=0;try{used=(localStorage.getItem('careflow_trial_v1')||'').length}catch(e){}
  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  return `<div class="bar">${brand}<h1>Me</h1><p>${S.role==='manager'?'On-call manager':'Emma Hughes · Senior carer'}</p>${S.role==='carer'?callStrip():''}</div><main>
  ${installCard()}
- ${S.role==='carer'?'<button class="btn ghost" data-go="corner" style="margin-bottom:12px">📓 My corner: private journal</button>':''}
+ ${S.role==='carer'?'<button class="btn ghost" data-go="corner" style="margin-bottom:12px">📓 My corner: private journal</button><div class="card"><h3>My work</h3><button class="btn ghost" data-go="timesheet">🕒 My timesheet</button></div>':''}
+ <div class="card"><h3>Help and privacy</h3><div class="seg wrap" style="flex-direction:column;align-items:stretch">${S.role==='carer'?'<button data-go="chat" style="text-align:left">💬 Live chat with CareFlow support</button><button data-go="feedback" style="text-align:left">⭐ Give feedback about the app</button>':''}<button data-go="privacy" style="text-align:left">🔒 Privacy notice</button></div></div>
  ${S.role==='carer'?CALL():''}
  ${S.role==='carer'?`<div class="card"><h3>Automatic driving lock</h3><label class="check" style="border:0;padding:0"><input type="checkbox" id="autodrive" ${S.autoDrive?'checked':''}>Lock the app when I'm driving</label><p class="small mute" style="margin:6px 0 0">Uses your phone's location only to measure speed while the app is open. Above 15 mph it locks, leaving SOS and calls. It unlocks after you've been stopped for a minute. Nothing about where you go is saved.</p>${geoState==='denied'?'<p class="small" style="color:var(--red);margin:6px 0 0">Location is blocked, so this cannot work here. In the installed app your phone will ask for permission.</p>':''}</div>`:''}
  ${S.role==='carer'?`<div class="card"><h3>Type of care (trial preview)</h3><div class="seg wrap">${Object.entries(TYPES).map(([k,[l]])=>`<button data-ctype="${k}" aria-pressed="${(S.ctype||'home')===k}">${l}</button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">See how a carer's day looks in each type of service. This starts a fresh sample day.</p></div>`:''}
@@ -663,7 +715,7 @@ function render(){
  else if(h.startsWith('emergency-'))html=emergency(h.slice(10));
  else if(h.startsWith('plan-'))html=plan(h.slice(5));
  else if(h==='sos')html=sosScreen();
- else if(h==='boost')html=boost();else if(h==='corner')html=corner();else if(h==='more')html=more();
+ else if(h==='boost')html=boost();else if(h==='corner')html=corner();else if(h==='more')html=more();else if(h==='timesheet')html=timesheet();else if(h==='chat')html=chat();else if(h==='feedback')html=feedback();else if(h==='privacy')html=privacy();
  else if(h==='msgs')html=msgs();else if(h.startsWith('msg-'))html=msg(h.slice(4));else if(h==='m-msgs')html=mMsgs();
  else if(h==='m-live')html=mLive();else if(h==='m-team')html=mTeam();else if(h==='m-alerts')html=mAlerts();
  else html=S.role==='manager'?mAlerts():today();
@@ -684,6 +736,15 @@ function bind(h){
  if($('main.plan')){const txt=el=>{const c=el.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.replaceWith(''));c.querySelectorAll('h3,p,li,br').forEach(x=>x.insertAdjacentText('afterend','. '));return c.textContent.replace(/\s+/g,' ').replace(/(\.\s*){2,}/g,'. ').replace(/:\./g,':').trim()};
   $$('main.plan .card').forEach(cd=>{const b=document.createElement('button');b.className='mic';b.textContent='▶';b.setAttribute('aria-label','Listen to this section');b.style.cssText='float:right;min-height:34px;padding:2px 12px';b.onclick=()=>sayToggle(txt(cd));cd.prepend(b)});
   $('#planall').onclick=()=>sayToggle([...$$('main.plan .card')].map(txt).join(' '))}
+ $$('[data-tsm]').forEach(b=>b.onclick=()=>{S.tsR={...(S.tsR||{}),mode:b.dataset.tsm};save();render()});
+ ['#tsf','#tst'].forEach(id=>$(id)&&($(id).onchange=()=>{S.tsR={mode:'range',from:$('#tsf').value,to:$('#tst').value};save();render()}));
+ $('#chatsend')&&($('#chatsend').onclick=()=>{const t=$('#chatin').value.trim();if(!t)return;S.chat=S.chat||[];S.chat.push({me:true,t,at:clock()});save();render();
+  setTimeout(()=>{const r=(CHAT_REPLIES.find(([re])=>re.test(t))||[0,'Thanks for your message. Someone from the CareFlow team will reply here shortly. (Demo reply)'])[1];S.chat.push({me:false,t:r,at:clock()});save();if(route==='chat')render()},1200)});
+ $('#chatin')&&($('#chatin').onkeydown=e=>{if(e.key==='Enter')$('#chatsend').click()});
+ $('#chatlog')&&($('#chatlog').lastElementChild?.scrollIntoView({block:'nearest'}));
+ $$('[data-star]').forEach(b=>b.onclick=()=>{S.fb={...(S.fb||{}),stars:+b.dataset.star,text:$('#fbt').value};render()});
+ $$('[data-fbk]').forEach(b=>b.onclick=()=>{S.fb={...(S.fb||{}),kind:b.dataset.fbk,text:$('#fbt').value};render()});
+ $('#fbsend')&&($('#fbsend').onclick=()=>{const f={...(S.fb||{}),text:$('#fbt').value.trim()};if(!f.stars){toast('Tap the stars to rate the app');return}S.feedback=S.feedback||[];S.feedback.push({...f,at:new Date().toLocaleDateString('en-GB')+' '+clock()});S.fb={};save();toast('Thank you. The CareFlow team reads every message.');render()});
  $$('[data-ctype]').forEach(b=>b.onclick=()=>{const k=b.dataset.ctype;if(k===(S.ctype||'home'))return;S.ctype=k;S=seed(S);save();toast(TYPES[k][0]+': sample day ready');go('today')});
  $('#brk')&&($('#brk').onclick=()=>{S.breaks=S.breaks||[];const o=S.breaks.find(x=>x.end==null);if(o){o.end=nowMin();toast('Break ended. '+hm(o.end-o.start)+' recorded.')}else{S.breaks.push({start:nowMin(),end:null});toast('Enjoy your break')}save();render()});
  $('#handsave')&&($('#handsave').onclick=()=>{S.handover=$('#hand').value.trim();save();toast('Handover saved')});
