@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Book a demo · CareFlow</title>
+<meta name="description" content="Book a 30-minute demo of the care management app.">
+<meta name="theme-color" content="#eaf5fd">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="ribbon">Preview website. <span data-brand>CareFlow</span> is a working name, and prices are examples only.</div>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="index.html"><span data-logo></span><span data-brand>CareFlow</span></a>
+  <div class="desk">
+    <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="features.html">Features</a><a href="pricing.html">Pricing</a><a href="security.html">Security & privacy</a><a href="about.html">About</a></nav>
+    <a class="btn primary" href="contact.html" style="padding:10px 18px;min-height:44px">Book a demo</a>
+    <details class="menu"><summary aria-label="Menu">Menu ☰</summary><nav class="nav" aria-label="Mobile"><a href="index.html">Home</a><a href="features.html">Features</a><a href="pricing.html">Pricing</a><a href="security.html">Security & privacy</a><a href="about.html">About</a><a href="contact.html">Book a demo</a><a data-app href="../">Try the carer app</a></nav></details>
+  </div>
+</div></header>
+<main id="main">
+
+<section class="sky"><div class="wrap center">
+  <span class="eyebrow">Book a demo</span><h1>Let's have a friendly chat</h1>
+  <p class="lead">A 30-minute call to see the app with examples like your own. There's no hard sell and nothing to sign.</p>
+</div></section>
+
+<section style="padding-top:20px"><div class="wrap" style="max-width:760px">
+  <div class="trialbox" style="margin-bottom:18px"><b>Trial form:</b> this form doesn't send anything yet. Nothing you type leaves your device.</div>
+  <div class="card lift">
+    <form id="demoForm" novalidate>
+      <div class="row">
+        <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
+        <div><label for="company">Care company</label><input id="company" name="company" autocomplete="organization" required></div>
+      </div>
+      <div class="row">
+        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+      </div>
+      <div class="row">
+        <div><label for="nation">Where do you work?</label><select id="nation" name="nation"><option>England</option><option>Scotland</option><option>Wales</option><option>Northern Ireland</option><option>More than one</option></select></div>
+        <div><label for="size">People you support</label><select id="size" name="size"><option>1 to 5</option><option>6 to 25</option><option>26 to 75</option><option>76 to 200</option><option>More than 200</option></select></div>
+      </div>
+      <label>Type of care (tick all that apply)</label>
+      <div class="checks">
+        <label><input type="checkbox" name="type" value="home"> Home care</label>
+        <label><input type="checkbox" name="type" value="supported"> Supported living</label>
+        <label><input type="checkbox" name="type" value="livein"> Live-in care</label>
+        <label><input type="checkbox" name="type" value="carehome"> Care home</label>
+      </div>
+      <label for="msg">Anything we should know? (optional)</label>
+      <textarea id="msg" name="msg" rows="4" placeholder="For example, the software you use now, or what's most frustrating today."></textarea>
+      <label class="toggle"><input type="checkbox" name="founding"> I'm interested in the founding companies offer</label>
+      <div class="btns" style="margin-top:18px"><button class="btn primary" type="submit">Request a demo</button></div>
+      <p style="font-size:.85rem;color:var(--mute);margin-top:12px">Please don't include any details about the people you support.</p>
+    </form>
+    <div id="formDone" hidden tabindex="-1" class="center">
+      <div class="ico" style="margin:0 auto 12px">✅</div>
+      <h2>Thanks, <span data-first>there</span>!</h2>
+      <p class="lead">This is a trial, so nothing was sent. When the site goes live, we'll reply within one working day.</p>
+      <a class="btn ghost" data-app href="../">Try the carer app meanwhile</a>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="brand" href="index.html"><span data-logo></span><span data-brand>CareFlow</span></a>
+      <p style="margin-top:12px" data-tagline>Care, flowing smoothly.</p>
+      <p>Care management software for small and medium care companies in England, Scotland, Wales and Northern Ireland.</p></div>
+    <div><b>Product</b><ul><li><a href="features.html">Features</a></li><li><a href="pricing.html">Pricing</a></li><li><a data-app href="../">Try the carer app</a></li></ul></div>
+    <div><b>Company</b><ul><li><a href="about.html">About</a></li><li><a href="security.html">Security &amp; privacy</a></li><li><a href="contact.html">Book a demo</a></li></ul></div>
+  </div>
+  <p class="small">© <span id="year">2026</span> <span data-brand>CareFlow</span> (working name). This is a preview website: no company is registered under this name yet, pricing is not final, and the demo form sends nothing. This site uses no cookies, trackers or third-party scripts.</p>
+</div></footer>
+<script src="brand.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
