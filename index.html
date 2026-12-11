@@ -180,7 +180,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='19';
+const APP_VERSION='20';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -255,6 +255,14 @@ const brand=`<div class="brand"><img src="icon-192.png" width="22" height="22" a
 function tabs(list,cur){const five=list===CT;const a=list.map(([h,l,i])=>`<a href="#${h}" ${h===cur?'aria-current="page"':''}><span style="position:relative">${ICON[i]}${h==='msgs'&&unread()?`<i class="badge">${unread()}</i>`:''}</span>${l}</a>`);return `<nav class="tabs${list===MT?' mgr':''}" aria-label="Main">${a.join('')}</nav>`}
 const CT=[['today','Today','today'],['msgs','Messages','msg'],['boost','Boost','boost'],['more','Me','more']];
 const MT=[['m-alerts','Alerts','alerts'],['m-live','Live','live'],['m-msgs','Messages','msg'],['m-team','Team','team'],['more','Me','more']];
+const FEEL_TIPS={
+ Great:['Lovely to hear. Your good mood rubs off on the people you visit today.','Brilliant. If you have a minute, tell a colleague one thing that went well. It lifts them too.','Great start. Remember to eat and drink well so the energy lasts the whole shift.'],
+ Fine:['Steady is good. Try one small treat for yourself today, like a favourite drink between visits.','A glass of water and a few deep breaths in the car between visits can turn a fine day into a good one.','Good. Pop your next break in your head now, so you know it is coming.'],
+ Tired:['Drink some water and have a snack if you can. Tiredness is often low fluids or food.','Between visits, sit in the car for two minutes with your eyes closed and slow breaths before you drive.','Take it a visit at a time today. If you are this tired a lot, have a quiet word with your manager about your rota.','Get some fresh air and stretch your shoulders and back between visits. Try to get to bed a little earlier tonight.'],
+ Struggling:['Thank you for saying. You don\'t have to carry it alone. Your manager or the on-call manager is there to listen.','Be kind to yourself today. Even a short talk with someone you trust can help.','It\'s okay not to be okay. If things feel too much, you can talk to someone right now.']};
+const feelNow=()=>S.feel&&S.feel.day===S.day?S.feel:null;
+function feelBox(f){const tip=FEEL_TIPS[f.val][f.n%FEEL_TIPS[f.val].length];const low=f.val==='Struggling';
+ return `<div class="how" style="margin-top:10px;${low?'border-left:4px solid var(--plum)':''}">💡 ${esc(tip)}${low?`<div class="row wrap" style="gap:8px;margin-top:10px"><a class="btn sm" href="tel:${ONCALL.num.replace(/ /g,'')}">📞 On call</a><a class="btn ghost sm" href="tel:116123">Samaritans 116 123</a><button class="btn ghost sm" data-go="corner">📓 My corner</button></div><div class="small mute" style="margin-top:6px">Samaritans is free, any time, day or night.</div>`:''}</div>`}
 const sosBtn=`<button class="sostop" id="sos" aria-label="SOS. Press and hold for 3 seconds, then it counts down 5 seconds before sending"><span>SOS <small>hold</small></span></button>`;
 const callStrip=()=>`<div class="callstrip"><a class="${officeOpen()?'main':''}" href="tel:${OFFICE.num.replace(/ /g,'')}">📞 Office</a><a class="${officeOpen()?'':'main'}" href="tel:${ONCALL.num.replace(/ /g,'')}">📞 On call</a></div>`;
 
@@ -335,7 +343,7 @@ function boost(){
  return `<div class="bar">${brand}<h1>Daily boost</h1><p>One small thing for today. Take it or leave it.</p>${callStrip()}</div><main>
  <div class="boost"><span class="pill" style="background:var(--card);color:var(--plum)">${k}</span><p class="q">${esc(q)}</p>${a?(shown?`<p style="font-size:18px;margin:0">✅ ${esc(a)}</p>`:`<button class="btn" id="reveal">Show the answer</button>`):''}</div>
  <div class="row" style="margin-top:12px">${S.boostExtra<2?`<button class="btn ghost" id="another">Another one</button>`:'<p class="mute small">That\'s plenty for today. See you tomorrow.</p>'}</div>
- <div class="card" style="margin-top:14px"><h3>How are you today?</h3><div class="seg">${['Great','Fine','Tired','Struggling'].map(o=>`<button data-feel="${o}">${o}</button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">Only you see this, unless you choose to talk to someone.</p></div>
+ <div class="card" style="margin-top:14px"><h3>How are you today?</h3><div class="seg">${['Great','Fine','Tired','Struggling'].map(o=>`<button data-feel="${o}" aria-pressed="${feelNow()?.val===o}">${o}</button>`).join('')}</div>${feelNow()?feelBox(feelNow()):''}<p class="small mute" style="margin:8px 0 0">Only you see this, unless you choose to talk to someone.</p></div>
  </main>${tabs(CT,'boost')}${sosBtn}`;
 }
 function corner(){
@@ -612,7 +620,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.id==='reveal'){const d=Math.floor(Date.now()/864e5);S.boostShown[(d+S.boostExtra)%BOOST.length]=1;save();render()}
  if(t.id==='another'){S.boostExtra++;save();render()}
- if(t.dataset.feel){toast(t.dataset.feel==='Struggling'?'Thanks for saying. My corner has a private journal and support numbers.':'Thanks. Have a good shift.');if(t.dataset.feel==='Struggling')setTimeout(()=>go('corner'),1200)}
+ if(t.dataset.feel){S.feelN=(S.feelN||0)+1;S.feel={day:S.day,val:t.dataset.feel,n:S.feelN};save();render()}
  if(t.id==='jmic')dictate(t,$('#jtext'));
  if(t.id==='jsave'){const x=$('#jtext').value.trim();if(!x){toast('Write something first');return}const con=$('#jconcern').checked;
   S.journal.push({when:new Date().toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}),text:x,concern:con});
