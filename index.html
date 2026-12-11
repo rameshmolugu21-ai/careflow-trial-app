@@ -180,7 +180,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='22';
+const APP_VERSION='23';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -323,7 +323,7 @@ function visit(id){
  <div class="card"><div class="row spread"><h3 style="margin:0">About ${esc(first)}</h3><button class="mic" data-say="brief">▶ Listen</button></div><p style="margin:6px 0">${esc(c.about)}</p>${c.risks.map(r=>`<div class="risk">⚠ ${esc(r)}</div>`).join('')}<p class="small mute" style="margin:8px 0 0">${esc(c.addr)} · ${esc(c.key)}</p>
  <div class="row spread wrap" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div><div class="small mute">${esc(first)}'s phone</div><b>${esc(c.phone)}</b></div><a class="btn sm" href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">📞 Call ${esc(first)}</a></div>
  <p class="small mute" style="margin:6px 0 0">For when you're running late or can't make it. Please tell the office too.</p></div>
- <button class="btn ghost" id="creq" style="margin-bottom:12px">💬 ${esc(first)} wants to cancel or change a visit</button>
+ ${inV?`<button class="btn ghost" id="creq" style="margin-bottom:12px">💬 ${esc(first)} wants to cancel or change a visit</button>`:''}
  ${S.requests.filter(r=>r.client===c.id).map(r=>`<div class="rstat">${esc(r.type)}${r.urgent?' · <span class="pill p-late">Urgent</span>':''}: “${esc(r.text)}”<br><b>${r.status==='Sent'?'Sent privately to the office at '+esc(r.at)+'. Waiting for a reply.':esc(r.reply)}</b></div>`).join('')}
  ${!inV&&!done?`<button class="btn" id="checkin">Check in at ${clock()}</button><p class="small mute">The full app confirms you're at the right address. In this trial it just records the time.</p>`:''}
  ${inV?`<button class="btn ghost" id="nocomp" style="margin-bottom:12px;border-color:var(--warn);color:var(--warn)">⚠ Can't complete this visit</button>`:''}
