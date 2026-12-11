@@ -52,6 +52,7 @@ main{padding:14px 14px calc(var(--sb) + 96px)}
 .btn.sm{width:auto;min-height:40px;padding:8px 14px;font-size:15px;border-radius:11px}
 .row{display:flex;gap:10px;align-items:center}.spread{justify-content:space-between}.wrap{flex-wrap:wrap}
 .mute{color:var(--mute)}.small{font-size:14px}
+.tl{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:0 0 10px}.tl>div{margin:2px 0}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
 .p-done{background:var(--ok2);color:var(--ok)}.p-in{background:var(--plum2);color:var(--plum)}.p-sch{background:var(--line);color:var(--mute)}.p-late{background:var(--red2);color:var(--red)}.p-warn{background:var(--warn2);color:var(--warn)}
 .visit{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#e4572e);border-radius:16px;padding:12px 14px;margin-bottom:10px}
@@ -188,7 +189,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='37';
+const APP_VERSION='38';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -640,14 +641,14 @@ function mMsgs(){
 /* manager */
 function mAlerts(){
  const late=S.visits.filter(v=>v.carer!==ME&&state(v)==='late');const mine_=S.visits.filter(v=>v.carer===ME&&state(v)==='late');
- const al=S.alerts.slice().reverse();const low=S.visits.filter(v=>['Low','Unwell'].includes(v.mood));
+ const al=S.alerts.slice().reverse().sort((x,y)=>!!x.ok-!!y.ok);const low=S.visits.filter(v=>['Low','Unwell'].includes(v.mood));
  const rq=S.requests.filter(r=>r.status==='Sent'),rp=S.reports.filter(r=>r.status==='Sent');const rpl=S.messages.filter(m=>m.replies.length&&!m.seenReply);
  const n=late.length+mine_.length+al.filter(a=>!a.ok).length+low.length+rq.length+rp.length;
  return `<div class="bar">${brand}<h1>${n?n+' thing'+(n>1?'s':'')+' need you':'All calm'}</h1><p>On call · ${clock()}</p></div><main>
- ${al.map(a=>`<div class="alert ${a.ok?'':'red'}"><div class="row spread"><b>${esc(a.title)}</b><span class="small mute">${esc(a.at)}</span></div><p style="margin:4px 0 8px">${esc(a.text)}</p>${a.ok?'<span class="pill p-done">Handled</span>':`<div class="row wrap"><a class="btn sm" href="tel:07700900000">Call ${esc(a.who.split(' ')[0])}</a><button class="btn ghost sm" data-ack="${a.id}">Mark handled</button></div>`}</div>`).join('')}
+ ${al.map(aCard).join('')}
  ${rq.map(r=>`<div class="alert ${r.urgent?'red':'amber'}"><div class="row spread"><b>Client request: ${esc(cl(r.client).name)}</b><span class="small mute">${esc(r.at)}</span></div>${r.urgent?'<span class="pill p-late">Urgent: medicines due</span>':''}<p style="margin:4px 0 8px">${esc(r.type)}: “${esc(r.text)}”<br><span class="small mute">Passed on by ${esc(r.by)} · private to the office</span></p><div class="row wrap"><button class="btn sm" data-rq="${r.id}" data-ok="1">Done, tell carer</button><button class="btn ghost sm" data-rq="${r.id}" data-ok="0">Can't do it</button></div></div>`).join('')}
  ${rp.map(r=>`<div class="alert amber"><div class="row spread"><b>Task reported: ${esc(cl(r.client).name)}</b><span class="small mute">${esc(r.at)}</span></div><p style="margin:4px 0 8px">“${esc(r.taskText)}” marked <b>${esc(r.reason.toLowerCase())}</b>${r.note?': '+esc(r.note):''}<br><span class="small mute">From Emma Hughes · you set this task</span></p><div class="row wrap"><button class="btn sm" data-rp="${r.id}" data-ok="1">I'll update the care plan</button><button class="btn ghost sm" data-rp="${r.id}" data-ok="0">Keep it as is</button></div></div>`).join('')}
- ${[...late,...mine_].map(v=>`<div class="alert red"><b>Late visit</b><p style="margin:4px 0 8px">${esc(who(v.carer))} hasn't checked in to ${esc(cl(v.client).name)} (due ${v.start}).</p><div class="row wrap"><a class="btn sm" href="tel:07700900000">Call carer</a><button class="btn ghost sm" data-go="m-team">Find cover</button></div></div>`).join('')}
+ ${[...late,...mine_].map(v=>`<div class="alert red"><b>Late visit</b><p style="margin:4px 0 8px">${esc(who(v.carer))} hasn't checked in to ${esc(cl(v.client).name)} (due ${v.start}).</p>${v.moved?`<div class="small" style="margin-bottom:8px">🔁 Reassigned from ${esc(who(v.moved.from))} at ${esc(v.moved.at)}${v.moved.note?': '+esc(v.moved.note):''}</div>`:''}<div class="row wrap"><a class="btn sm" href="tel:07700900000">📞 Call carer</a>${cl(v.client).phone?`<a class="btn ghost sm" href="tel:${cl(v.client).phone.replace(/ /g,'')}">📞 Call ${esc(cl(v.client).name.split(' ')[0])}</a>`:''}<button class="btn ghost sm" data-reasg="${v.id}">🔁 Reassign</button></div></div>`).join('')}
  ${low.map(v=>`<div class="alert amber"><b>${esc(cl(v.client).name)} seemed ${v.mood.toLowerCase()}</b><p style="margin:4px 0 0" class="small">${esc(who(v.carer))}: ${esc(v.note)||'No note'}</p></div>`).join('')}
  <div class="alert amber"><b>Tom Davies: moving and handling training</b><p class="small" style="margin:4px 0 0">Runs out in 11 days. Reminder sent to Tom.</p></div>
  <p class="small mute">Try it: switch to the carer view, hold the SOS button, report a task, send a client request or raise a concern in My corner, then come back here.</p>
@@ -664,6 +665,61 @@ const MKIND=[['Tom Davies, carer','Thanks for sorting my rota swap so fast. Made
 const MGOALS=['Leave on time twice this week','Eat lunch away from my desk','Say thank you to 3 carers','One walk outside each day','Switch off notifications after my shift'];
 const THANK_PHRASES=['Thank you for your care today','Brilliant work with a tricky visit','Thanks for covering at short notice','Your notes are always so clear','You made a real difference today'];
 const mb=()=>S.mb=S.mb||{garden:{},goalDone:{},n:0,sent:0};
+const ALOG=(a,t)=>{(a.log=a.log||[]).push({at:clock(),t});save()};
+const aClient=a=>CLIENTS.find(c=>(a.title+' '+a.text).includes(c.name));
+const aStatus=a=>a.ok?(a.falseAlarm?['p-sch','False alarm']:['p-done','Resolved']):a.assignee?['p-in','With '+a.assignee.split(' ')[0]]:(a.log||[]).length?['p-warn','In progress']:['p-late','New'];
+const ESC_TO={sos:['Registered manager','Police (999)'],em:['Registered manager','Safeguarding lead'],med:['GP','Pharmacist','NHS 111','Registered manager'],intake:['GP','District nurse','Registered manager'],outcome:['Registered manager','Safeguarding lead'],concern:['Safeguarding lead','Registered manager']};
+const MSG_T={sos:['I\'ve seen your SOS. Help is on the way. Stay safe.','Are you safe? Reply when you can.'],em:['Got it. Stay with them and call me after 999.','Has the ambulance arrived?'],med:['Thanks. Please don\'t give it. I\'m calling the GP.','Please call me before you leave.'],intake:['Thanks. Please offer another drink before you leave.','Please note anything they said about eating.'],outcome:['Thanks. Please wait 10 minutes and try again.','Thanks. I\'ll call the family. You can go to your next visit.'],concern:['Thank you for telling us. I\'ll call you today.','Thanks. Let\'s talk at your next supervision.']};
+const ASSIGN=['Joanne Pike (me)','On-call manager','Office team'];
+const RESOLVE={sos:['Carer safe','Help sent'],em:['Ambulance came','Family told','Client OK now'],med:['GP or pharmacist told','Supply arranged','No harm, care plan checked'],intake:['Family told','GP told','Plan updated'],outcome:['Visit rearranged','Family told','Client safe'],concern:['Talked with carer','Passed to safeguarding','Supervision booked']};
+function aCard(a){
+ const st=aStatus(a),log=a.log||[],fu=!a.ok&&a.followAt!=null,due=fu&&nowMin()>=a.followAt;
+ return `<div class="alert ${a.ok?'':'red'}"><div class="row spread"><b>${esc(a.title)}</b><span class="small mute">${esc(a.at)}</span></div>
+ <div class="row wrap" style="gap:6px;margin-top:4px"><span class="pill ${st[0]}">${esc(st[1])}</span>${fu?`<span class="pill ${due?'p-late':'p-sch'}">⏰ ${due?'Follow up now':'Follow up at '+fmt(a.followAt)}</span>`:''}</div>
+ <p style="margin:6px 0 8px">${esc(a.text)}</p>
+ ${log.length?`<div class="tl small">${log.length>4?`<div class="mute">${log.length-4} earlier step${log.length>5?'s':''}</div>`:''}${log.slice(-4).map(l=>`<div><span class="mute">${esc(l.at)}</span> ${esc(l.t)}</div>`).join('')}</div>`:''}
+ ${a.ok?(a.outcome?`<div class="small"><b>Outcome:</b> ${esc(a.outcome)}</div>`:''):`<div class="row wrap"><a class="btn sm" href="tel:07700900000">📞 Call ${esc(a.who.split(' ')[0])}</a><button class="btn ghost sm" data-act="${a.id}">⋯ Actions</button><button class="btn ghost sm" data-res="${a.id}">✓ Resolve</button></div>`}</div>`;
+}
+function openActions(a){
+ const c=aClient(a),k=a.kind,kin=c&&c.kin?c.kin.match(/^(.*?)\s*(0\d[\d ]+)$/):null,esc_=ESC_TO[k]||['Registered manager'],tm=MSG_T[k]||['Thanks, I\'ve seen this.','Please call me when you can.'],carer=TEAM.find(t=>t[1]===a.who);
+ const d=document.createElement('div');d.className='sheet';
+ d.innerHTML=`<div role="dialog" aria-modal="true"><h2>Actions</h2><p class="small mute" style="margin-top:-6px">${esc(a.title)}</p>
+ <h3>Call</h3><div class="row wrap"><a class="btn sm" href="tel:07700900000">📞 ${esc(a.who.split(' ')[0])}</a>${c&&c.phone&&k!=='concern'?`<a class="btn ghost sm" href="tel:${c.phone.replace(/ /g,'')}" data-logcall="${esc(c.name)}">📞 ${esc(c.name.split(' ')[0])}</a>`:''}${kin&&k!=='concern'?`<a class="btn ghost sm" href="tel:${kin[2].replace(/ /g,'')}" data-logcall="${esc(kin[1])}">📞 ${esc(kin[1])}</a>`:''}</div>
+ <h3>Assign to</h3><div class="seg">${ASSIGN.map(o=>`<button data-asg="${esc(o)}" aria-pressed="${a.assignee===o}">${esc(o)}</button>`).join('')}</div>
+ ${carer?`<h3>Message ${esc(a.who.split(' ')[0])}</h3><div class="seg">${tm.map((o,i)=>`<button data-tmsg="${i}" style="text-align:left">${esc(o)}</button>`).join('')}</div>`:''}
+ <h3>Escalate to</h3><div class="seg">${esc_.map(o=>`<button data-esc="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+ <h3>Follow up in</h3><div class="seg">${[['15 min',15],['30 min',30],['1 hour',60],['End of shift',-1]].map(([l,m])=>`<button data-fu="${m}">${l}</button>`).join('')}</div>
+ <h3>Add a note</h3><textarea id="anote" placeholder="For example: spoke to Sarah, she is going round now"></textarea>
+ <div class="row wrap" style="margin-top:10px"><button class="btn sm" data-addnote>Add note</button>${k==='sos'||k==='em'?'<button class="btn ghost sm" data-false>Mark as false alarm</button>':''}</div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" data-x>Close</button></div></div>`;
+ document.body.appendChild(d);
+ const done=msg=>{d.remove();toast(msg);render()},note=()=>d.querySelector('#anote').value.trim();
+ d.addEventListener('click',e=>{
+  if(e.target===d||e.target.closest('[data-x]')){d.remove();return}
+  const b=e.target.closest('[data-asg],[data-tmsg],[data-esc],[data-fu],[data-addnote],[data-false],[data-logcall]');if(!b)return;
+  if(b.dataset.logcall){ALOG(a,'Called '+b.dataset.logcall);return}
+  if(b.dataset.asg){a.assignee=b.dataset.asg;ALOG(a,'Assigned to '+b.dataset.asg);done('Assigned to '+b.dataset.asg.split(' (')[0])}
+  else if(b.dataset.tmsg){const t=tm[+b.dataset.tmsg];S.messages.push({id:'m'+Date.now(),to:carer[0],from:'Joanne Pike (care manager)',about:'Your visits',text:t,at:clock(),confirm:false,readAt:null,okAt:null,replies:[]});ALOG(a,'Messaged '+a.who.split(' ')[0]+': "'+t+'"');done('Message sent to '+a.who.split(' ')[0])}
+  else if(b.dataset.esc){ALOG(a,'Escalated to '+b.dataset.esc+(note()?': '+note():''));done('Escalation recorded')}
+  else if(b.dataset.fu){const m=+b.dataset.fu;a.followAt=m<0?18*60:nowMin()+m;ALOG(a,'Follow-up set for '+fmt(a.followAt));done('Follow-up set for '+fmt(a.followAt))}
+  else if(b.hasAttribute('data-addnote')){if(!note()){toast('Type a note first');return}ALOG(a,'Note: '+note());done('Note added')}
+  else if(b.hasAttribute('data-false')){if(!note()){toast('Add a short note to say why first');return}a.ok=true;a.falseAlarm=true;a.outcome='False alarm: '+note();ALOG(a,'Marked false alarm');done('Closed as a false alarm')}
+ });
+}
+function openResolve(a){
+ sheet(`<h2>Resolve this alert</h2><p class="small mute" style="margin-top:-6px">${esc(a.title)}</p><p class="small">What was the outcome?</p>
+ <div class="seg">${[...(RESOLVE[a.kind]||[]),'Sorted','Other'].map(o=>`<button data-pick="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div>
+ <label class="f" for="rsnote" style="margin-top:12px">What did you do? (needed for the record)</label><textarea id="rsnote" placeholder="For example: called the GP, new supply ordered for tomorrow"></textarea>`,
+ (pick,n)=>{if(n.length<5){toast('Please add a short note of what was done');return false}a.ok=true;a.followAt=null;a.outcome=pick+': '+n;ALOG(a,'Resolved: '+pick);toast('Resolved and saved to the record');render()});
+}
+function openReassign(v){
+ const opts=TEAM.filter(t=>t[0]!==v.carer&&t[0]!=='c8');
+ sheet(`<h2>Reassign this visit</h2><p class="small mute" style="margin-top:-6px">${esc(cl(v.client).name)}, due ${v.start}. Now with ${esc(who(v.carer))}.</p><p class="small">Who will cover it?</p>
+ <div class="seg">${opts.map(t=>`<button data-pick="${t[0]}" aria-pressed="false">${esc(t[1])}</button>`).join('')}</div>
+ <p class="small mute" style="margin-top:8px">The new carer gets the visit on their Today screen straight away.</p>
+ <label class="f" for="rvnote" style="margin-top:8px">Reason (optional)</label><textarea id="rvnote" placeholder="For example: Tom's car broke down"></textarea>`,
+ (id,n)=>{v.moved={from:v.carer,at:clock(),note:n};v.carer=id;save();toast('Visit moved to '+who(id));render()});
+}
 function urgentOpen(){return S.alerts.some(a=>!a.ok&&(a.kind==='sos'||a.kind==='em'||/^Urgent/.test(a.title||'')))}
 function mBoost(){const M=mb();const k=dayKey();if(!M.garden[k]){M.garden[k]=1;save()}
  if(urgentOpen())return `<div class="bar">${brand}<h1>Boost</h1><p>A little lift for the office team</p></div><main><button class="card" data-go="m-alerts" style="width:100%;text-align:left;border-color:var(--red)"><b>An urgent alert needs you first.</b><div class="small">Your boost will be here when it's dealt with.</div></button></main>${tabs(MT,'m-boost')}`;
@@ -844,7 +900,9 @@ function bind(h){
  $('#safe')&&($('#safe').onclick=()=>{const a=S.alerts.filter(x=>x.kind==='sos').pop();if(a){a.ok=true;a.text+=' Carer marked themselves safe at '+clock()+'.'}save();toast('Alert cancelled. Glad you are safe.');S.driving=false;go('today')});
  $$('[data-rq]').forEach(b=>b.onclick=()=>{const r=S.requests.find(x=>x.id===b.dataset.rq);r.status='Done';r.reply=b.dataset.ok==='1'?'Office: done. We have made the change and told the family.':'Office: we can\'t do this one. We will call '+cl(r.client).name.split(' ')[0]+' to explain.';save();toast('Carer has been told');render()});
  $$('[data-rp]').forEach(b=>b.onclick=()=>{const r=S.reports.find(x=>x.id===b.dataset.rp);r.status='Done';r.reply=b.dataset.ok==='1'?SETBY.split(' (')[0]+': thanks, I will update the care plan.':SETBY.split(' (')[0]+': thanks, we need to keep this task for now.';save();toast('Carer has been told');render()});
- $$('[data-ack]').forEach(b=>b.onclick=()=>{const a=S.alerts.find(x=>x.id===b.dataset.ack);a.ok=true;save();render()});
+ $$('[data-act]').forEach(b=>b.onclick=()=>openActions(S.alerts.find(x=>x.id===b.dataset.act)));
+ $$('[data-res]').forEach(b=>b.onclick=()=>openResolve(S.alerts.find(x=>x.id===b.dataset.res)));
+ $$('[data-reasg]').forEach(b=>b.onclick=()=>openReassign(S.visits.find(x=>x.id===b.dataset.reasg)));
  if($('main.plan')){const txt=el=>{const c=el.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.replaceWith(''));c.querySelectorAll('h3,p,li,br').forEach(x=>x.insertAdjacentText('afterend','. '));return c.textContent.replace(/\s+/g,' ').replace(/(\.\s*){2,}/g,'. ').replace(/:\./g,':').trim()};
   $$('main.plan .card').forEach(cd=>{const b=document.createElement('button');b.className='mic';b.textContent='▶';b.setAttribute('aria-label','Listen to this section');b.style.cssText='float:right;min-height:34px;padding:2px 12px';b.onclick=()=>sayToggle(txt(cd));cd.prepend(b)});
   $('#planall').onclick=()=>sayToggle([...$$('main.plan .card')].map(txt).join(' '))}
