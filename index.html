@@ -171,6 +171,13 @@ const BOOST=[
  ['Guess it','How often should someone at risk of pressure sores usually be repositioned?','Usually every 2 to 4 hours, as their care plan says.']
 ];
 const ME='c1';
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;try{render()}catch(x){}});
+addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
+const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
+function installCard(){if(isInstalled())return '';
+ if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button></div>`;
+ return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol></div>`}
 let geoState='off',geoWatch=null,fastN=0,slowSince=null;
 function startDriveWatch(){
  if(geoWatch!==null||!S.autoDrive)return;
@@ -245,6 +252,7 @@ function today(){
  return `<div class="bar">${brand}<h1>${hi}, Emma</h1><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · ${left.length} visit${left.length===1?'':'s'} left</p></div><main>
  ${unread()?`<button class="card" data-go="msgs" style="width:100%;text-align:left;border-color:var(--plum);background:var(--plum2)"><b>✉ ${unread()} new message${unread()>1?'s':''} from the office</b><div class="small mute">Tap to read</div></button>`:''}
  ${S.autoDrive?`<p class="small mute" style="margin:0 0 10px">🚗 Driving lock is automatic${geoState==='on'?': on and watching your speed':geoState==='denied'?', but location is blocked here. Use the button below.':''}.</p>`:`<button class="card" data-go="more" style="width:100%;text-align:left"><b>🚗 Turn on automatic driving lock</b><div class="small mute">The app locks itself when you drive. Tap to set up in Me.</div></button>`}
+ ${installEvt&&!isInstalled()?installCard():''}
  <button class="btn ghost sm" id="drive" style="margin-bottom:12px;width:100%">Lock now: I'm about to drive</button>
  ${vs.map(v=>{const c=cl(v.client);return `<button class="visit ${v===next?'next':''}" style="--c:${TYPES[c.type][1]}" data-go="visit-${v.id}"><div class="row spread"><span class="t">${v.start}</span>${pill(v)}</div><b style="font-size:18px">${esc(c.name)}</b><div class="small mute">${esc(c.addr.split(',').slice(-2).join(',').trim())} · until ${v.end}</div>${c.risks[0]?`<div class="small" style="margin-top:4px;color:var(--red)">⚠ ${esc(c.risks[0])}</div>`:''}${(()=>{const d=dueMeds(c,v).filter(([m])=>!m.prn);return d.length?`<div class="small" style="margin-top:4px">💊 ${d.map(([m])=>esc(m.n+' '+m.d+' · '+m.q+' · '+slotOf(v.start).toLowerCase())).join('<br>💊 ')}</div>`:''})()}</button>`}).join('')}
  ${left.length?'':'<div class="card"><b>All done for today. Well done!</b><p class="small" style="margin:4px 0 0">Want to try again? Start a fresh demo day below.</p></div>'}
@@ -327,6 +335,7 @@ function more(){
  ${S.role==='carer'?'<button class="btn ghost" data-go="corner" style="margin-bottom:12px">📓 My corner: private journal</button>':''}
  ${S.role==='carer'?CALL():''}
  ${S.role==='carer'?`<div class="card"><h3>Automatic driving lock</h3><label class="check" style="border:0;padding:0"><input type="checkbox" id="autodrive" ${S.autoDrive?'checked':''}>Lock the app when I'm driving</label><p class="small mute" style="margin:6px 0 0">Uses your phone's location only to measure speed while the app is open. Above 15 mph it locks, leaving SOS and calls. It unlocks after you've been stopped for a minute. Nothing about where you go is saved.</p>${geoState==='denied'?'<p class="small" style="color:var(--red);margin:6px 0 0">Location is blocked, so this cannot work here. In the installed app your phone will ask for permission.</p>':''}</div>`:''}
+ ${installCard()}
  <div class="card"><h3>Look</h3><div class="seg">${[['auto','Auto (day and night)'],['day','Always day'],['night','Always night']].map(([k,l])=>`<button data-pick-mode="${k}" aria-pressed="${S.themePref===k}">${l}</button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">Auto uses the light theme from 7am and the night theme from 7pm.</p></div>
  <div class="card"><h3>Switch view</h3><div class="seg"><button data-role="carer" aria-pressed="${S.role==='carer'}">Carer</button><button data-role="manager" aria-pressed="${S.role==='manager'}">Manager</button></div></div>
  <div class="card"><h3>This trial</h3><p class="small" style="margin:0 0 6px">All data is made up and saved only on this phone (${(used/1024).toFixed(0)} KB used). ${inst?'Running as an installed app.':'Tip: add it to your home screen to open it like an app.'}</p>
@@ -539,6 +548,7 @@ function bind(h){
  if(h==='m-msgs'){$$('[data-about]').forEach(b=>b.onclick=()=>{$$('[data-about]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('#mgo').onclick=()=>{const t=$('#mtext').value.trim();if(!t){toast('Write a message first');return}const to=$('#mto').value;
    S.messages.push({id:'m'+Date.now(),to,from:'Joanne Pike (care manager)',about:$('[data-about][aria-pressed=true]').dataset.about,text:t,at:clock(),confirm:$('#mconf').checked,readAt:null,okAt:null,replies:[]});save();toast('Sent');render()}}
+ $('#doinstall')&&($('#doinstall').onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;render()});
  $('#fresh')&&($('#fresh').onclick=()=>{const r=S.role;S=seed({role:r,journal:S.journal,alerts:[],practice:true});save();toast('Fresh demo day ready');render();scrollTo(0,0)});
  $('#reset')&&($('#reset').onclick=()=>{const r=S.role;S=seed({role:r,journal:S.journal,alerts:[],practice:true});save();toast('Fresh sample day ready');render()});
  /* visit */
