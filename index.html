@@ -71,7 +71,7 @@ label.f{display:block;font-weight:700;margin:0 0 6px}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;padding:6px 0;min-height:52px;border-radius:12px}
 .tabs a[aria-current=page]{color:var(--plum)}:root[data-mode=night] .tabs a[aria-current=page],:root[data-mode=night] .back{color:#7db6ee}
 .tabs svg{width:24px;height:24px}
-.tabs.five{grid-template-columns:repeat(2,1fr) 84px repeat(2,1fr)}.tabs.mgr{grid-template-columns:repeat(5,1fr)}
+.tabs.five{grid-template-columns:repeat(2,1fr) 84px repeat(2,1fr)}.tabs.mgr{grid-template-columns:repeat(6,1fr)}.tabs.mgr a{font-size:11px}
 .badge{position:absolute;top:-4px;right:-10px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:999px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px}
 .msg{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}.msg.new{border-left:5px solid var(--plum)}
 .receipt{font-size:13px;color:var(--mute);margin-top:6px}.receipt b{color:var(--ok)}
@@ -116,7 +116,7 @@ label.f{display:block;font-weight:700;margin:0 0 6px}
 .rstat{font-size:14px;background:var(--warn2);color:var(--ink);border-radius:10px;padding:8px 10px;margin:6px 0 12px}
 .block{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--plum2);border-left:5px solid var(--warn);font-size:15px}.block .from{margin-top:6px;font-size:17px}.intake{margin:0 0 8px 40px}.ie{padding:4px 0;font-size:15px}.fbar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--plum)}.seg.wrap{flex-wrap:wrap}.mic.on{background:var(--red);color:#fff;border-color:var(--red)}.mic .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:4px;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.3}}.daysum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.daysum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}.daysum b{display:block;font-size:18px}.daysum span{font-size:12px;color:var(--mute);font-weight:600}.flash{animation:flash 1.6s}@keyframes flash{0%,60%{box-shadow:0 0 0 3px var(--warn)}100%{box-shadow:none}}.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cd{border:0;background:none;color:var(--ink);height:38px;border-radius:10px;font-weight:600;font-size:15px}.cd:disabled{opacity:.3}.cd.in{background:var(--plum2)}.cd.end{background:var(--plum);color:#fff}.cal .lnk{font-size:24px;padding:0 10px;text-decoration:none}.bp{background:var(--card);color:var(--plum)}.wins{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}.wins div{background:var(--card);border-radius:12px;padding:8px 10px}.wins b{display:block;font-size:20px;color:var(--plum)}.wins span{font-size:13px;color:var(--mute)}
 .garden{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.breath{width:170px;height:170px;margin:6px auto 14px;border-radius:50%;background:radial-gradient(circle,#7fb8ec,var(--plum));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;transform:scale(.62);opacity:.75;box-shadow:0 0 30px rgba(42,114,189,.35)}.breath .small{font-size:14px;font-weight:600;opacity:.9}
-.nudge{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--plum);background:var(--plum2)}.med{padding:10px 0;border-bottom:1px solid var(--line)}.med:last-child{border-bottom:0}.mline{font-size:16px}.mline .when{font-weight:700;color:var(--coral)}.prn{color:var(--warn);font-weight:600;margin-top:2px}
+.nudge{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--plum);background:var(--plum2)}.callbtn{background:#1f9d74;border-color:#1f9d74;color:#fff;width:auto}:root[data-mode=night] .callbtn{background:#2bb388;border-color:#2bb388;color:#06251a}.med{padding:10px 0;border-bottom:1px solid var(--line)}.med:last-child{border-bottom:0}.mline{font-size:16px}.mline .when{font-weight:700;color:var(--coral)}.prn{color:var(--warn);font-weight:600;margin-top:2px}
 .sheet{position:fixed;inset:0;z-index:25;background:rgba(20,10,30,.5);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(var(--sb) + 18px);max-height:90vh;overflow-y:auto}
 .splash{position:fixed;inset:0;background:var(--head);display:flex;align-items:center;justify-content:center;z-index:40;transition:opacity .25s}
@@ -188,7 +188,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='36';
+const APP_VERSION='37';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -231,7 +231,7 @@ function seed(old){
  if(ct==='home'){const m=visits.find(x=>x.id==='v1');if(m)m.intake=[{k:'drink',task:3,what:'Tea',amt:'All',off:200,ml:200,note:'',at:fmt(b-120)},{k:'food',task:1,what:'Porridge',amt:'All',note:'',at:fmt(b-125)}]}
  if(ct==='home'){const d=visits.find(x=>x.id==='v2'),j=CLIENTS.find(c=>c.id==='s3').meds.findIndex(m=>m.prn&&m.n==='Paracetamol');if(d&&j>=0){d.meds[j]='Given';(d.medAt=d.medAt||{})[j]=fmt(b-80);(d.medNotes={})[j]='2 tablets for knee pain'}}
  {const w=visits.find(x=>x.id==='w1'),j=CLIENTS.find(c=>c.id==='s4').meds.findIndex(m=>m.n==='Paracetamol');if(w&&j>=0){w.meds[j]='Given';(w.medAt=w.medAt||{})[j]=fmt(b-115)}}
- return {v:1,ctype:ct,breaks:[],handover:'',chat:old?.chat||[],feedback:old?.feedback||[],bst:old?.bst?{...old.bst,n:0}:undefined,tsR:old?.tsR,seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
+ return {v:1,ctype:ct,breaks:[],handover:'',chat:old?.chat||[],feedback:old?.feedback||[],bst:old?.bst?{...old.bst,n:0}:undefined,mb:old?.mb?{...old.mb,n:0}:undefined,tsR:old?.tsR,seededAt:Date.now(),day:dayKey(),role:old?.role||null,visits,journal:old?.journal||[],alerts:old?.alerts?.filter(a=>a.day===dayKey())||[],photos:{},boostExtra:0,boostShown:{},reports:[],requests:[],messages:old?.messages||defaultMessages(),themePref:old?.themePref||'auto',driving:false,practice:old?.practice??true};
 }
 let S;try{S=JSON.parse(localStorage.getItem('careflow_trial_v1'))}catch(e){}
 const stale=x=>x.day!==dayKey()||!x.seededAt||Date.now()-x.seededAt>3*36e5||!x.visits.some(v=>v.carer===ME&&v.status!=='done');
@@ -265,9 +265,9 @@ const mine=()=>S.visits.filter(v=>v.carer===ME).sort((a,b)=>toMin(a.start)-toMin
 
 /* ---------- shared chrome ---------- */
 const brand=`<div class="brand"><img src="icon-192.png" width="22" height="22" alt="" style="border-radius:6px">CareFlow <small>· ${COMPANY}</small></div>`;
-function tabs(list,cur){const five=list===CT;const a=list.map(([h,l,i])=>`<a href="#${h}" ${h===cur?'aria-current="page"':''}><span style="position:relative">${ICON[i]}${h==='msgs'&&unread()?`<i class="badge">${unread()}</i>`:''}${h==='boost'&&!(S.bst&&S.bst.garden&&S.bst.garden[dayKey()])?'<i class="badge" style="min-width:10px;height:10px;padding:0"></i>':''}</span>${l}</a>`);return `<nav class="tabs${list===MT?' mgr':''}" aria-label="Main">${a.join('')}</nav>`}
+function tabs(list,cur){const five=list===CT;const a=list.map(([h,l,i])=>`<a href="#${h}" ${h===cur?'aria-current="page"':''}><span style="position:relative">${ICON[i]}${h==='msgs'&&unread()?`<i class="badge">${unread()}</i>`:''}${h==='boost'&&(!(S.bst&&S.bst.garden&&S.bst.garden[dayKey()])||(S.bst&&S.bst.newThanks))?'<i class="badge" style="min-width:10px;height:10px;padding:0"></i>':''}</span>${l}</a>`);return `<nav class="tabs${list===MT?' mgr':''}" aria-label="Main">${a.join('')}</nav>`}
 const CT=[['today','Today','today'],['msgs','Messages','msg'],['boost','Boost','boost'],['more','Me','more']];
-const MT=[['m-alerts','Alerts','alerts'],['m-live','Live','live'],['m-msgs','Messages','msg'],['m-team','Team','team'],['more','Me','more']];
+const MT=[['m-alerts','Alerts','alerts'],['m-live','Live','live'],['m-msgs','Messages','msg'],['m-team','Team','team'],['m-boost','Boost','boost'],['more','Me','more']];
 const FEEL_TIPS={
  Great:['Lovely to hear. Your good mood rubs off on the people you visit today.','Brilliant. If you have a minute, tell a colleague one thing that went well. It lifts them too.','Great start. Remember to eat and drink well so the energy lasts the whole shift.'],
  Fine:['Steady is good. Try one small treat for yourself today, like a favourite drink between visits.','A glass of water and a few deep breaths in the car between visits can turn a fine day into a good one.','Good. Pop your next break in your head now, so you know it is coming.'],
@@ -449,7 +449,7 @@ function boost(){const B=bst();const k=dayKey();if(!B.garden[k]){B.garden[k]=1;s
  <div class="card" style="background:linear-gradient(135deg,var(--plum2),var(--card))"><b style="font-size:18px">${esc(cheer)}</b>
  <div class="wins">${w.people?`<div><b>${w.people}</b><span>${w.people===1?'person':'people'} helped</span></div>`:''}${w.meds?`<div><b>${w.meds}</b><span>medicines given safely</span></div>`:''}${w.ml?`<div><b>${w.ml} ml</b><span>drinks encouraged</span></div>`:''}${w.notes?`<div><b>${w.notes}</b><span>notes written</span></div>`:''}</div>
  ${!w.people?'<p class="small mute" style="margin:6px 0 0">Your little wins from today will appear here.</p>':''}</div>
- <div class="boost">${boostMoment()}</div>
+ ${B.newThanks?`<div class="card" style="border:2px solid #e8b931;background:var(--plum2)"><b>💛 A thank you just for you</b><p class="q" style="font-style:italic;margin:8px 0">“${esc(B.newThanks.t)}”</p><p class="small" style="margin:0 0 8px">From ${esc(B.newThanks.who)} · saved in your kind words jar</p><button class="btn ghost sm" id="thxkeep">Thank you 😊</button></div>`:''}<div class="boost">${boostMoment()}</div>
  <button class="btn ghost" id="another" style="margin-top:10px" ${B.n<5?'':'disabled'}>${B.n<5?'✨ Something else':'That\'s plenty for today. See you tomorrow'}</button>
  <div class="card" style="margin-top:14px"><h3>My kind garden</h3><p class="small mute" style="margin:0 0 6px">A flower grows each day you pop in. Missed days are rest days, nothing is lost.</p><div class="garden">${g.h}</div><p class="small" style="margin:6px 0 0">🌱 ${g.count} flower${g.count===1?'':'s'} this month${B.jar.length?` · 💛 ${B.jar.length} kind word${B.jar.length>1?'s':''} saved`:''}</p></div>
  <div class="card"><h3>My goal this week</h3>${B.goal?`<div class="row spread"><b>${esc(B.goal)}</b><button class="btn ${B.goalDone[k]?'':'ghost'} sm" id="goaltick" style="width:auto">${B.goalDone[k]?'✓ Done today':'Done today?'}</button></div><p class="small mute" style="margin:6px 0 0">${Object.keys(B.goalDone).length} day${Object.keys(B.goalDone).length===1?'':'s'} so far. <button class="lnk" id="goalchange">Change goal</button></p>`:`<p class="small mute" style="margin:0 0 6px">Pick one small thing just for you.</p><div class="seg wrap">${GOALS.map(x=>`<button data-goal="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}</div>
@@ -660,10 +660,34 @@ function mLive(){
  ${vs.map(v=>{const k=cl(v.client);return `<div class="visit" style="--c:${TYPES[k.type][1]}"><div class="row spread"><b>${v.start}–${v.end}</b>${pill(v)}</div><div>${esc(k.name)}</div><div class="small mute">${esc(who(v.carer))}${v.inAt?' · in at '+v.inAt:''}${v.outAt?' · out at '+v.outAt:''}</div>${v.note&&v.status==='done'?`<div class="small" style="margin-top:4px">“${esc(v.note.slice(0,110))}${v.note.length>110?'…':''}”</div>`:''}</div>`}).join('')}
  </main>${tabs(MT,'m-live')}`;
 }
+const MKIND=[['Tom Davies, carer','Thanks for sorting my rota swap so fast. Made my week.'],['Sarah, Margaret\'s daughter','Your office is always kind on the phone. It means a lot to us.'],['Grace Turner, carer','You always pick up when I need you on call. Thank you.'],['Sophie Walker, support worker','I feel listened to here. That\'s down to you.']];
+const MGOALS=['Leave on time twice this week','Eat lunch away from my desk','Say thank you to 3 carers','One walk outside each day','Switch off notifications after my shift'];
+const THANK_PHRASES=['Thank you for your care today','Brilliant work with a tricky visit','Thanks for covering at short notice','Your notes are always so clear','You made a real difference today'];
+const mb=()=>S.mb=S.mb||{garden:{},goalDone:{},n:0,sent:0};
+function urgentOpen(){return S.alerts.some(a=>!a.ok&&(a.kind==='sos'||a.kind==='em'||/^Urgent/.test(a.title||'')))}
+function mBoost(){const M=mb();const k=dayKey();if(!M.garden[k]){M.garden[k]=1;save()}
+ if(urgentOpen())return `<div class="bar">${brand}<h1>Boost</h1><p>A little lift for the office team</p></div><main><button class="card" data-go="m-alerts" style="width:100%;text-align:left;border-color:var(--red)"><b>An urgent alert needs you first.</b><div class="small">Your boost will be here when it's dealt with.</div></button></main>${tabs(MT,'m-boost')}`;
+ const done=S.visits.filter(v=>v.status==='done').length,inn=S.visits.filter(v=>v.status==='in').length,resolved=S.alerts.filter(a=>a.ok).length,sent=(S.messages||[]).length;
+ const h=new Date().getHours();const hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';const day=Math.floor(Date.now()/864e5)+M.n;const kind=['kindm','breathe','thank','fact'][day%4];
+ let mom='';
+ if(kind==='kindm'){const [w,t]=MKIND[day%MKIND.length];mom=`<span class="pill bp">Kind words for you</span><p class="q" style="font-style:italic">“${esc(t)}”</p><p class="small" style="margin:0">From ${esc(w)}</p>`}
+ else if(kind==='breathe')mom=`<span class="pill bp">One minute away from the screen</span><p class="q">Busy shift? Breathe with the circle.</p><div class="breath" id="breath"><span id="bphase">Ready</span><span id="bcount" class="small">60s</span></div><button class="btn" id="bstart">${breathT?'Stop':'Start one minute'}</button>`;
+ else if(kind==='thank')mom=`<span class="pill bp">Make someone's day</span><p class="q">Send a carer a thank you. It lands in their kind words jar.</p><div class="seg wrap">${TEAM.filter(t=>t[0]!=='c8').map(([id,n])=>`<button data-thank="${id}">💛 ${esc(n.split(' ')[0])}</button>`).join('')}</div>`;
+ else mom=`<span class="pill bp">Did you know?</span><p class="q">Saying thank you at work makes people more likely to help others. Kindness spreads through a team.</p>`;
+ return `<div class="bar">${brand}<h1>${hi}, Joanne ${h<18?'☀️':'🌙'}</h1><p>A little lift for the office team</p></div><main>
+ <div class="card" style="background:linear-gradient(135deg,var(--plum2),var(--card))"><b style="font-size:18px">You're keeping it all running. Thank you.</b>
+ <div class="wins"><div><b>${done}</b><span>visits completed today</span></div><div><b>${inn}</b><span>carers out safely now</span></div><div><b>${resolved}</b><span>alerts resolved</span></div><div><b>${M.sent}</b><span>thank-yous sent</span></div></div></div>
+ <div class="boost">${mom}</div>
+ <button class="btn ghost" id="manother" style="margin-top:10px" ${M.n<4?'':'disabled'}>${M.n<4?'✨ Something else':'That\'s plenty for today'}</button>
+ <div class="card" style="margin-top:14px"><h3>My goal this week</h3>${M.goal?`<div class="row spread"><b>${esc(M.goal)}</b><button class="btn ${M.goalDone[k]?'':'ghost'} sm" id="mgoaltick" style="width:auto">${M.goalDone[k]?'✓ Done today':'Done today?'}</button></div><p class="small mute" style="margin:6px 0 0">${Object.keys(M.goalDone).length} day(s) so far. <button class="lnk" id="mgoalchange">Change goal</button></p>`:`<div class="seg wrap">${MGOALS.map(x=>`<button data-mgoal="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}</div>
+ <p class="small mute" style="text-align:center">Private to you. Hidden whenever an urgent alert is open.</p>
+ </main>${tabs(MT,'m-boost')}`}
+function openThank(id){const n=who(id);sheet(`<h2>Thank ${esc(n.split(' ')[0])}</h2><p class="small mute">It goes to ${esc(n)}'s kind words jar in their Boost. Only they see it.</p><div class="seg" style="flex-direction:column;align-items:stretch">${THANK_PHRASES.map(x=>`<button data-pick="${x}" aria-pressed="false" style="text-align:left">${x}</button>`).join('')}</div><label class="f" for="thx" style="margin-top:10px">Add a personal line (optional)</label><textarea id="thx" maxlength="150" placeholder="For example: Arthur's son rang to say how kind you were"></textarea>`,
+ (ph,extra)=>{const t=ph+'.'+(extra?' '+extra:'');if(id===ME){const B=bst();B.jar.push({who:'Joanne Pike, care manager',t});B.newThanks={who:'Joanne Pike, care manager',t}}mb().sent++;save();toast('Sent 💛 '+n.split(' ')[0]+' will see it in Boost');render()})}
 function mTeam(){
  return `<div class="bar">${brand}<h1>Team</h1><p>${TEAM.length} people on today</p></div><main>
  ${TEAM.map(([id,n,r])=>{const cur=S.visits.find(v=>v.carer===id&&v.status==='in');const nx=S.visits.filter(v=>v.carer===id&&v.status==='sch').sort((a,b)=>toMin(a.start)-toMin(b.start))[0];
-  return `<div class="card"><div class="row spread"><div><b>${esc(n)}</b><div class="small mute">${esc(r)}</div></div><a class="btn ghost sm" href="tel:07700900000">Call</a></div><p class="small" style="margin:6px 0 0">${cur?'With '+esc(cl(cur.client).name)+' since '+cur.inAt:nx?'Next: '+esc(cl(nx.client).name)+' at '+nx.start:(id==='c8'?'Live-in with Harold Brooks':'No more visits today')}</p></div>`}).join('')}
+  return `<div class="card"><div class="row spread"><div><b>${esc(n)}</b><div class="small mute">${esc(r)}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-thank="${id}" style="width:auto" aria-label="Send ${esc(n)} a thank you">💛</button><a class="btn sm callbtn" href="tel:07700900000">📞 Call</a></div></div><p class="small" style="margin:6px 0 0">${cur?'With '+esc(cl(cur.client).name)+' since '+cur.inAt:nx?'Next: '+esc(cl(nx.client).name)+' at '+nx.start:(id==='c8'?'Live-in with Harold Brooks':'No more visits today')}</p></div>`}).join('')}
  <p class="small mute">Phone numbers are placeholders in this trial.</p></main>${tabs(MT,'m-team')}`;
 }
 function driving(){
@@ -804,9 +828,9 @@ function render(){
  else if(h==='sos')html=sosScreen();
  else if(h==='boost')html=boost();else if(h==='corner')html=corner();else if(h==='more')html=more();else if(h==='timesheet')html=timesheet();else if(h==='chat')html=chat();else if(h==='feedback')html=feedback();else if(h==='privacy')html=privacy();
  else if(h==='msgs')html=msgs();else if(h.startsWith('msg-'))html=msg(h.slice(4));else if(h==='m-msgs')html=mMsgs();
- else if(h==='m-live')html=mLive();else if(h==='m-team')html=mTeam();else if(h==='m-alerts')html=mAlerts();
+ else if(h==='m-live')html=mLive();else if(h==='m-team')html=mTeam();else if(h==='m-boost')html=mBoost();else if(h==='m-alerts')html=mAlerts();
  else html=S.role==='manager'?mAlerts():today();
- if(h!=='boost')stopBreath();else if(S.bst&&S.bst.nudge){S.bst.nudge=null;save()}
+ if(h!=='boost'&&h!=='m-boost')stopBreath();else if(S.bst&&S.bst.nudge){S.bst.nudge=null;save()}
  $('#app').innerHTML=html;bind(h);
 }
 let route=location.hash.slice(1)||'';
@@ -887,7 +911,13 @@ function bind(h){
 /* boost and corner bindings run after render via delegation */
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
-  if(t.id==='another'){const B=bst();if(B.n<5){B.n++;stopBreath();save();render()}}
+  if(t.dataset.thank){openThank(t.dataset.thank);return}
+ if(t.id==='manother'){const M=mb();if(M.n<4){M.n++;stopBreath();save();render()}}
+ if(t.dataset.mgoal){mb().goal=t.dataset.mgoal;save();render()}
+ if(t.id==='mgoaltick'){const M=mb();if(M.goalDone[dayKey()])delete M.goalDone[dayKey()];else{M.goalDone[dayKey()]=1;toast('Lovely. Look after you too 🌟')}save();render()}
+ if(t.id==='mgoalchange'){mb().goal=null;save();render()}
+ if(t.id==='thxkeep'){const B=bst();B.newThanks=null;save();render()}
+ if(t.id==='another'){const B=bst();if(B.n<5){B.n++;stopBreath();save();render()}}
  if(t.dataset.qa!=null){const B=bst();const day=Math.floor(Date.now()/864e5)+B.n;(B.quiz=B.quiz||{})[day]=+t.dataset.qa;B.garden[dayKey()]=Math.max(B.garden[dayKey()]||1,2);save();buzz(30);render()}
  if(t.id==='jarsave'){const B=bst();const day=Math.floor(Date.now()/864e5)+B.n;const [who,tx]=THANKS[day%THANKS.length];B.jar.push({who,t:tx});B.garden[dayKey()]=3;save();toast('Saved to your kind words jar 💛');render()}
  if(t.id==='stretched'){const B=bst();B.stretched=dayKey();B.garden[dayKey()]=3;save();render()}
