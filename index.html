@@ -114,7 +114,7 @@ label.f{display:block;font-weight:700;margin:0 0 6px}
 .tnbox{padding:4px 0 10px}.more:disabled{opacity:.3}
 .more{border:0;background:none;font-size:22px;color:var(--mute);min-width:44px;min-height:44px;border-radius:10px}
 .rstat{font-size:14px;background:var(--warn2);color:var(--ink);border-radius:10px;padding:8px 10px;margin:6px 0 12px}
-.block{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--plum2);border-left:5px solid var(--warn);font-size:15px}.block .from{margin-top:6px;font-size:17px}.intake{margin:0 0 8px 40px}.ie{padding:4px 0;font-size:15px}.fbar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--plum)}.seg.wrap{flex-wrap:wrap}.med{padding:10px 0;border-bottom:1px solid var(--line)}.med:last-child{border-bottom:0}.mline{font-size:16px}.mline .when{font-weight:700;color:var(--coral)}.prn{color:var(--warn);font-weight:600;margin-top:2px}
+.block{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--plum2);border-left:5px solid var(--warn);font-size:15px}.block .from{margin-top:6px;font-size:17px}.intake{margin:0 0 8px 40px}.ie{padding:4px 0;font-size:15px}.fbar{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.fbar i{display:block;height:100%;background:var(--plum)}.seg.wrap{flex-wrap:wrap}.mic.on{background:var(--red);color:#fff;border-color:var(--red)}.mic .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:4px;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.3}}.med{padding:10px 0;border-bottom:1px solid var(--line)}.med:last-child{border-bottom:0}.mline{font-size:16px}.mline .when{font-weight:700;color:var(--coral)}.prn{color:var(--warn);font-weight:600;margin-top:2px}
 .sheet{position:fixed;inset:0;z-index:25;background:rgba(20,10,30,.5);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(var(--sb) + 18px);max-height:90vh;overflow-y:auto}
 .splash{position:fixed;inset:0;background:var(--head);display:flex;align-items:center;justify-content:center;z-index:40;transition:opacity .25s}
@@ -180,7 +180,7 @@ let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open CareFlow from your home screen.')});
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const inClaude=()=>window.top!==window||!location.hostname.endsWith('github.io');
-const APP_VERSION='21';
+const APP_VERSION='22';
 function installCard(){if(isInstalled())return `<div class="card"><b>✓ Installed on this phone</b><p class="small mute" style="margin:4px 0 0">You are using the installed app. Trial version ${APP_VERSION}.</p></div>`;
  if(installEvt)return `<div class="card" style="border-color:var(--plum);background:var(--plum2)"><b>Install CareFlow on this phone</b><p class="small" style="margin:4px 0 10px">Opens full screen from your home screen and works offline.</p><button class="btn" id="doinstall">Install app</button><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`;
  return `<div class="card"><b>Install CareFlow on this phone</b><ol class="small" style="margin:6px 0 0;padding-left:20px">${inClaude()?'<li>Open <b>rameshmolugu21-ai.github.io/careflow-trial-app</b> in Chrome. The install option doesn\'t show inside the Claude app.</li>':'<li>Check you are in <b>Chrome</b> itself. If you opened this link from another app, tap ⋮ then <b>Open in Chrome</b>.</li>'}<li>Tap <b>⋮</b> (top right), then <b>Install app</b> or <b>Add to Home screen</b>.</li><li>If it asks, choose <b>Install</b> rather than Create shortcut.</li></ol><p class="small mute" style="margin:6px 0 0">Trial version ${APP_VERSION}</p></div>`}
@@ -508,15 +508,43 @@ function sosScreen(){
 
 /* ---------- speech ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null;
+/* Dictation keeps listening until the carer taps Stop.
+   Phones end a speech session after each pause, so we quietly start a new one straight away.
+   On Android each session is one utterance (continuous mode there repeats words), elsewhere we use continuous mode. */
+let dict=null;
+const ANDROID=/Android/i.test(navigator.userAgent);
+function tidy(t){t=t.trim().replace(/\s+/g,' ');if(!t)return '';t=t.charAt(0).toUpperCase()+t.slice(1);return /[.!?]$/.test(t)?t:t+'.'}
+function joinText(a,b){if(!b)return a;if(!a)return b;return a.replace(/\s+$/,'')+' '+b}
+// final text of one session; Android sometimes sends each result as the whole sentence so far, so keep only the longest of those
+function finalsOf(results,from){const out=[];for(let k=from;k<results.length;k++){const r=results[k];if(!r.isFinal)continue;const t=r[0].transcript.trim();if(!t)continue;const last=out[out.length-1];
+ if(last!==undefined&&(t.toLowerCase().startsWith(last.toLowerCase())))out[out.length-1]=t;else if(last!==undefined&&last.toLowerCase().startsWith(t.toLowerCase()))continue;else out.push(t)}return out}
+function paintMic(){const b=dict&&document.getElementById(dict.btnId);if(!b)return;b.classList.toggle('on',!!dict&&dict.want);b.innerHTML=dict&&dict.want?'<span class="dot"></span> Listening · tap to stop':'🎙 Speak'}
 function dictate(btn,ta,onText){
- if(rec){rec.stop();return}
- try{rec=new SR();rec.lang='en-GB';rec.interimResults=false;rec.continuous=false;
-  rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join(' ');ta.value=(ta.value?ta.value.trimEnd()+' ':'')+t.charAt(0).toUpperCase()+t.slice(1)+'.';onText&&onText()};
-  rec.onend=()=>{rec=null;btn.classList.remove('on');btn.textContent='🎙 Speak'};
-  rec.onerror=()=>toast('Voice notes need microphone permission');
-  rec.start();btn.classList.add('on');btn.textContent='■ Stop';}catch(e){rec=null;toast('Voice notes are not available here')}
+ if(dict&&dict.want){stopDictation();return}
+ if(!SR){toast('Voice notes are not available here');return}
+ dict={want:true,btnId:btn.id,taId:ta.id,onText,base:'',restarts:0,started:Date.now(),r:null};
+ runSession();paintMic();
 }
+function stopDictation(msg){if(!dict)return;dict.want=false;const r=dict.r;try{r&&r.stop()}catch(e){}paintMic();const b=document.getElementById(dict.btnId);if(b){b.classList.remove('on');b.textContent='🎙 Speak'}if(msg)toast(msg);setTimeout(()=>{if(dict&&!dict.want&&dict.r===r)dict=null},1500)}
+function runSession(){
+ const d=dict;if(!d||!d.want)return;
+ const ta=document.getElementById(d.taId);if(!ta){stopDictation();return}
+ d.base=ta.value;let finals='',heard=false;const t0=Date.now();
+ let r;try{r=new SR()}catch(e){stopDictation('Voice notes are not available here');return}
+ d.r=r;r.lang='en-GB';r.interimResults=true;r.continuous=!ANDROID;r.maxAlternatives=1;
+ const show=interim=>{const t=document.getElementById(d.taId);if(!t)return;t.value=joinText(d.base,joinText(finals,interim?interim.trim():''));d.onText&&d.onText()};
+ r.onresult=e=>{heard=true;const f=finalsOf(e.results,0).map(tidy).join(' ');let interim='';for(let k=0;k<e.results.length;k++)if(!e.results[k].isFinal)interim+=e.results[k][0].transcript;finals=f;show(interim)};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopDictation('Please allow the microphone for CareFlow in your phone settings');}
+  else if(e.error==='audio-capture'){stopDictation('No microphone found');}
+  else if(e.error==='network'){d.netErr=(d.netErr||0)+1;if(d.netErr>3)stopDictation('Voice notes need signal. Your words so far are saved.');}};
+ r.onend=()=>{show('');if(dict!==d||d.r!==r)return;
+  if(!d.want){dict=null;paintMic();return}
+  if(Date.now()-d.started>20*60*1000){stopDictation('Stopped after 20 minutes. Tap Speak to carry on.');return}
+  d.quick=(Date.now()-t0<700&&!heard)?(d.quick||0)+1:0;if(d.quick>25){stopDictation('Voice notes stopped: the phone\'s speech service is not responding. Your words so far are saved.');return}
+  d.restarts++;setTimeout(runSession,d.quick>5?600:(ANDROID?120:60))};
+ try{r.start()}catch(e){setTimeout(runSession,300)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dict&&dict.want)stopDictation()});
 function say(t){
  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){toast('Read-aloud is blocked here. Open the app in Chrome to listen.');return}
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;const vs=speechSynthesis.getVoices();const gb=vs.find(v=>/en[-_]GB/i.test(v.lang));if(gb)u.voice=gb;
@@ -628,7 +656,7 @@ function bind(h){
  $$('[data-medredo]').forEach(b=>b.onclick=()=>{keepNote();openMedRedo(v,c,+b.dataset.medredo)});
  $$('[data-mood]').forEach(b=>b.onclick=()=>{keepNote();v.mood=b.dataset.mood;save();render()});
  $('#note')&&($('#note').oninput=e=>{v.note=e.target.value;save()});
- $('#mic')&&($('#mic').onclick=e=>dictate(e.currentTarget,$('#note'),()=>{v.note=$('#note').value;save()}));
+ $('#mic')&&($('#mic').onclick=e=>dictate(e.currentTarget,$('#note'),()=>{const n=$('#note');if(n){v.note=n.value;save()}}));paintMic();
  $('#photo')&&($('#photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const u=await shrink(f);(S.photos[v.id]=S.photos[v.id]||[]).push(u);if(!save())S.photos[v.id].pop();keepNote();render();toast('Photo added')}catch(err){toast('Could not read that photo')}});
  $$('[data-rep]').forEach(b=>b.onclick=()=>openReport(c,+b.dataset.rep));
  $$('[data-how]').forEach(b=>b.onclick=()=>{const d=$('#how-'+b.dataset.how);d.hidden=!d.hidden;b.setAttribute('aria-expanded',String(!d.hidden))});
@@ -657,7 +685,7 @@ const sync=()=>{route=location.hash.slice(1)||'';render()};
 addEventListener('popstate',sync);addEventListener('hashchange',()=>{if(location.hash.slice(1)!==route)sync()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();go(a.getAttribute('href').slice(1))}});
 addEventListener('online',()=>{const q=S.alerts.filter(a=>a.queued);if(q.length){q.forEach(a=>a.queued=false);save();toast('Signal back: queued SOS sent')}});
-setInterval(()=>{applyMode();if(!document.hidden&&!document.activeElement?.matches('textarea,input'))render()},60000);
+setInterval(()=>{applyMode();if(!document.hidden&&!(dict&&dict.want)&&!document.activeElement?.matches('textarea,input'))render()},60000);
 render();
 startDriveWatch();
 const sp=$('#splash');requestAnimationFrame(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),260)});
